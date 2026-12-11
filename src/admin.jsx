@@ -1,17 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Archive,
-  ArrowUpRight,
-  Code2,
-  FileText,
-  FolderOpen,
-  House,
-  LayoutGrid,
-  LogOut,
-  Menu,
-  Settings,
-  Upload,
-} from "lucide-react";
+import Archive from "lucide-react/dist/esm/icons/archive.js";
+import ArrowUpRight from "lucide-react/dist/esm/icons/arrow-up-right.js";
+import Code2 from "lucide-react/dist/esm/icons/code-xml.js";
+import FileText from "lucide-react/dist/esm/icons/file-text.js";
+import FolderOpen from "lucide-react/dist/esm/icons/folder-open.js";
+import House from "lucide-react/dist/esm/icons/house.js";
+import LayoutGrid from "lucide-react/dist/esm/icons/layout-grid.js";
+import LogOut from "lucide-react/dist/esm/icons/log-out.js";
+import Menu from "lucide-react/dist/esm/icons/menu.js";
+import Settings from "lucide-react/dist/esm/icons/settings.js";
+import Upload from "lucide-react/dist/esm/icons/upload.js";
 import {
   Link,
   NavLink,
@@ -29,7 +27,12 @@ import {
   title,
 } from "../shared/catalog.js";
 import { Portfolio } from "./portfolio.jsx";
+import { BulkSkillForm, SkillFields } from "./admin-skills.jsx";
+import { SkillIcon } from "./skills.jsx";
+import { ProjectFields, projectValues } from "./admin-projects.jsx";
+import { CertificateCard } from "./certificates.jsx";
 const endpoint = "/api/admin/";
+const local = import.meta.env.DEV;
 const asset = (path) =>
   endpoint + "media/file?path=" + encodeURIComponent(path);
 const empty = {};
@@ -38,7 +41,10 @@ async function request(path, method = "GET", data, csrf) {
     method,
     credentials: "same-origin",
     headers: data
-      ? { "Content-Type": "application/json", "X-CSRF-Token": csrf }
+      ? {
+          "Content-Type": "application/json",
+          ...(csrf && { "X-CSRF-Token": csrf }),
+        }
       : {},
     body: data ? JSON.stringify(data) : undefined,
   });
@@ -93,7 +99,7 @@ function Loading({ state, retry }) {
     </>
   ) : (
     <p role="status" className="notice">
-      Loading repository content…
+      Loading portfolio content…
     </p>
   );
 }
@@ -232,7 +238,15 @@ function Editor({ section, csrf }) {
     [form, setForm] = useState(null),
     [dirty, setDirty] = useState(false),
     [confirm, setConfirm] = useState(null),
-    [selected, setSelected] = useState([]);
+    [selected, setSelected] = useState([]),
+    [bulk, setBulk] = useState(false),
+    [dragging, setDragging] = useState(null),
+    [certificatePreview, setCertificatePreview] = useState(false),
+    [uploadingCertificate, setUploadingCertificate] = useState(false),
+    [certificateError, setCertificateError] = useState("");
+  const skills = section === "skills";
+  const projects = section === "projects";
+  const certifications = section === "certifications";
   const refresh = () => setRev((value) => value + 1);
   const state = useLoad(endpoint + "content/" + section, rev);
   const media = useLoad(endpoint + "media", rev);
@@ -273,10 +287,17 @@ function Editor({ section, csrf }) {
   ].sort((a, b) => a.order - b.order);
   function edit(row) {
     if (dirty && !window.confirm("Discard unsaved changes?")) return;
+    setBulk(false);
     setOriginal(row || null);
+    setCertificatePreview(false);
+    setCertificateError("");
     setDirty(false);
     const next = {
-      order: row?.order ?? records.length,
+      order:
+        row?.order ??
+        (projects
+          ? Math.min(9999, (records.at(-1)?.order ?? -1) + 1)
+          : records.length),
       visible: row?.visible ?? true,
     };
     for (const { name, type } of specs[section])
@@ -284,14 +305,61 @@ function Editor({ section, csrf }) {
         next[name] = type === "list" ? row[name].join("\n") : row[name];
     setForm(next);
   }
+  async function uploadCertificate(event) {
+    const input = event.currentTarget;
+    const file = input.files[0];
+    input.value = "";
+    if (!file || uploadingCertificate || mutation.busy) return;
+    if (file.size > 3_000_000) {
+      setCertificateError("Choose a PDF under 3 MB.");
+      return;
+    }
+    setCertificateError("");
+    setUploadingCertificate(true);
+    try {
+      const { certificateThumbnail, fileBase64 } =
+        await import("./certificate-pdf.js");
+      const [thumbnail, pdf] = await Promise.all([
+        certificateThumbnail(file),
+        fileBase64(file),
+      ]);
+      const savedPdf = await request(
+        endpoint + "media/upload",
+        "POST",
+        { head, mime: "application/pdf", base64: pdf },
+        csrf,
+      );
+      const savedThumbnail = await request(
+        endpoint + "media/upload",
+        "POST",
+        { head: savedPdf.head, mime: "image/png", base64: thumbnail },
+        csrf,
+      );
+      setForm(
+        (current) =>
+          current && {
+            ...current,
+            file: savedPdf.path,
+            thumbnail: savedThumbnail.path,
+          },
+      );
+      setDirty(true);
+    } catch (error) {
+      setCertificateError(error.message || "Could not upload the certificate.");
+    } finally {
+      setUploadingCertificate(false);
+      refresh();
+    }
+  }
   function save(event) {
     event.preventDefault();
     const item = { order: Number(form.order), visible: form.visible };
+    const values = projects ? projectValues(form) : form;
     for (const { name, type } of specs[section]) {
-      const value = form[name];
+      const value = values[name];
       if (value !== undefined && value !== "")
         item[name] =
-          type === "list"
+          type === "list" && typeof value === "string"
             ? value
                 .split("\n")
                 .map((line) => line.trim())
@@ -310,6 +378,29 @@ function Editor({ section, csrf }) {
       },
     );
   }
+  const canReorder = skills && !form && !bulk && !mutation.busy;
+  function moveSkill(from, to) {
+    if (
+      !canReorder ||
+      from === to ||
+      from < 0 ||
+      to < 0 ||
+      to >= records.length
+    )
+      return;
+    const ids = records.map(({ id }) => id);
+    const [id] = ids.splice(from, 1);
+    ids.splice(to, 0, id);
+    mutation.run(
+      "skills/reorder",
+      "POST",
+      { head, ids },
+      "Skill order saved as drafts",
+      ({ changed }) =>
+        setSelected((previous) => [...new Set([...previous, ...changed])]),
+    );
+  }
+
   function publish() {
     const items = selected
       .filter((id) => drafts.some((row) => row.id === id))
@@ -317,14 +408,17 @@ function Editor({ section, csrf }) {
     if (!items.length) return;
     setConfirm({
       title: "Publish selected changes?",
-      description:
-        "This commits the selected drafts. The public site updates after deployment succeeds.",
+      description: local
+        ? "The selected drafts will appear on the local public portfolio."
+        : "This commits the selected drafts. The public site updates after deployment succeeds.",
       run: () =>
         mutation.run(
           "publish",
           "POST",
           { head, items },
-          "Publication committed. Check Deployments for progress.",
+          local
+            ? "Publication committed. The local portfolio is updated."
+            : "Publication committed. Check Deployments for progress.",
           () => setSelected([]),
         ),
     });
@@ -334,7 +428,9 @@ function Editor({ section, csrf }) {
       title: isDraft ? "Discard this draft?" : "Remove this published record?",
       description: isDraft
         ? "The saved draft will be removed."
-        : "This commits the removal and queues the production pipeline.",
+        : local
+          ? "The record will be removed from the local public portfolio."
+          : "This commits the removal and queues the production pipeline.",
       danger: true,
       run: () => {
         if (isDraft)
@@ -349,7 +445,9 @@ function Editor({ section, csrf }) {
             "publish",
             "POST",
             { head, items: [{ section, id: row.id, remove: true }] },
-            "Removal committed. Check Deployments for progress.",
+            local
+              ? "Removed from the local portfolio."
+              : "Removal committed. Check Deployments for progress.",
           );
       },
     });
@@ -365,61 +463,239 @@ function Editor({ section, csrf }) {
             Add {singleton.has(section) ? title(section) : "record"}
           </button>
         )}
+        {skills && !bulk && (
+          <button
+            className="button ghost"
+            onClick={() => {
+              if (dirty && !window.confirm("Discard unsaved changes?")) return;
+              setForm(null);
+              setDirty(false);
+              setBulk(true);
+            }}
+          >
+            Add skills in bulk
+          </button>
+        )}
         {selected.some((id) => drafts.some((row) => row.id === id)) && (
           <button className="button" disabled={mutation.busy} onClick={publish}>
             Publish selected
           </button>
         )}
       </div>
+      {skills && bulk && (
+        <BulkSkillForm
+          records={records}
+          busy={mutation.busy}
+          onChange={() => setDirty(true)}
+          close={() => {
+            if (dirty && !window.confirm("Discard unsaved changes?")) return;
+            setBulk(false);
+            setDirty(false);
+          }}
+          save={(data) =>
+            mutation.run(
+              "skills/bulk",
+              "POST",
+              { head, ...data },
+              "Skill drafts saved",
+              () => {
+                setBulk(false);
+                setDirty(false);
+              },
+            )
+          }
+        />
+      )}
       {form && (
         <form className="card padded" onSubmit={save}>
           <h2>{original ? "Edit record" : "New record"}</h2>
-          <div className="form-grid">
-            {specs[section].map((spec) => (
-              <Input
-                key={spec.name}
-                spec={spec}
-                value={form[spec.name]}
-                files={media.data?.files || []}
-                update={(name, value) => {
-                  setForm({ ...form, [name]: value });
-                  setDirty(true);
-                }}
-              />
-            ))}
-            <label className="field">
-              Display order
-              <input
-                type="number"
-                min="0"
-                max="9999"
-                required
-                value={form.order}
-                onChange={(event) => {
-                  setForm({ ...form, order: event.target.value });
-                  setDirty(true);
-                }}
-              />
-            </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={form.visible}
-                onChange={(event) => {
-                  setForm({ ...form, visible: event.target.checked });
-                  setDirty(true);
-                }}
-              />
-              Visible on portfolio
-            </label>
-          </div>
+          {projects ? (
+            <ProjectFields
+              key={original?.id || "new"}
+              form={form}
+              update={(changes) => {
+                setForm((current) => ({ ...current, ...changes }));
+                setDirty(true);
+              }}
+              field={(spec, update) => (
+                <Input
+                  spec={spec}
+                  value={form[spec.name]}
+                  files={(media.data?.files || []).filter(
+                    ({ path }) => !path.endsWith(".pdf"),
+                  )}
+                  update={update}
+                />
+              )}
+              asset={asset}
+              busy={mutation.busy}
+              upload={(name, mime, base64, multiple) =>
+                mutation.run(
+                  "media/upload",
+                  "POST",
+                  { head, mime, base64 },
+                  "Draft upload saved",
+                  ({ path }) => {
+                    setForm((current) => ({
+                      ...current,
+                      [name]: multiple
+                        ? [...(current[name] || []), path]
+                        : path,
+                    }));
+                    setDirty(true);
+                  },
+                )
+              }
+              publication={
+                <>
+                  <label className="field">
+                    Display order
+                    <input
+                      type="number"
+                      min="0"
+                      max="9999"
+                      required
+                      value={form.order}
+                      onChange={(event) => {
+                        setForm({ ...form, order: event.target.value });
+                        setDirty(true);
+                      }}
+                    />
+                  </label>
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={form.visible}
+                      onChange={(event) => {
+                        setForm({ ...form, visible: event.target.checked });
+                        setDirty(true);
+                      }}
+                    />
+                    Visible on portfolio
+                  </label>
+                </>
+              }
+            />
+          ) : (
+            <div className="form-grid">
+              {skills ? (
+                <SkillFields
+                  key={original?.id || "new"}
+                  form={form}
+                  records={records}
+                  update={(changes) => {
+                    setForm({ ...form, ...changes });
+                    setDirty(true);
+                  }}
+                />
+              ) : (
+                specs[section].map((spec) => (
+                  <Input
+                    key={spec.name}
+                    spec={spec}
+                    value={form[spec.name]}
+                    files={media.data?.files || []}
+                    update={(name, value) => {
+                      setForm({ ...form, [name]: value });
+                      setDirty(true);
+                    }}
+                  />
+                ))
+              )}
+              {!skills && (
+                <label className="field">
+                  Display order
+                  <input
+                    type="number"
+                    min="0"
+                    max="9999"
+                    required
+                    value={form.order}
+                    onChange={(event) => {
+                      setForm({ ...form, order: event.target.value });
+                      setDirty(true);
+                    }}
+                  />
+                </label>
+              )}
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={form.visible}
+                  onChange={(event) => {
+                    setForm({ ...form, visible: event.target.checked });
+                    setDirty(true);
+                  }}
+                />
+                Visible on portfolio
+              </label>
+            </div>
+          )}
+          {certifications && (
+            <>
+              <div className="actions">
+                <label className="field">
+                  Upload a public-ready certificate PDF
+                  <input
+                    type="file"
+                    accept=".pdf,application/pdf"
+                    disabled={uploadingCertificate || mutation.busy}
+                    onChange={uploadCertificate}
+                  />
+                  <small>
+                    The upload creates a thumbnail from the first page. Remove
+                    private details from the PDF before uploading.
+                  </small>
+                </label>
+                <button
+                  type="button"
+                  className="button ghost"
+                  onClick={() => setCertificatePreview(!certificatePreview)}
+                >
+                  {certificatePreview
+                    ? "Hide certificate preview"
+                    : "Preview certificate"}
+                </button>
+              </div>
+              {uploadingCertificate && (
+                <p role="status">
+                  Generating certificate thumbnail and uploading…
+                </p>
+              )}
+              {certificateError && <p role="alert">{certificateError}</p>}
+              {certificatePreview && (
+                <CertificateCard
+                  row={{
+                    ...form,
+                    skills:
+                      typeof form.skills === "string"
+                        ? form.skills
+                            .split("\n")
+                            .map((skill) => skill.trim())
+                            .filter(Boolean)
+                        : form.skills,
+                    file: form.file ? asset(form.file) : undefined,
+                    thumbnail: form.thumbnail
+                      ? asset(form.thumbnail)
+                      : undefined,
+                    issuerLogo: form.issuerLogo
+                      ? asset(form.issuerLogo)
+                      : undefined,
+                  }}
+                />
+              )}
+            </>
+          )}
           {section === "settings" && (
             <p>
               Section names for ordering and visibility: {sections.join(", ")}.
             </p>
           )}
           <div className="actions">
-            <button className="button" disabled={mutation.busy}>
+            <button
+              className="button"
+              disabled={mutation.busy || uploadingCertificate}
+            >
               Save draft
             </button>
             <button
@@ -439,11 +715,35 @@ function Editor({ section, csrf }) {
       )}
       {!records.length && <p className="notice">No records yet.</p>}
       <div className="rows">
-        {records.map((row) => {
+        {records.map((row, index) => {
           const isDraft = drafts.some((item) => item.id === row.id),
             isPublished = published.some((item) => item.id === row.id);
           return (
-            <article className="card row" key={row.id}>
+            <article
+              className={"card row" + (skills ? " skill-admin-row" : "")}
+              key={row.id}
+              data-dragging={skills && dragging === row.id ? "true" : undefined}
+              onDragOver={
+                canReorder
+                  ? (event) => {
+                      if (dragging && dragging !== row.id)
+                        event.preventDefault();
+                    }
+                  : undefined
+              }
+              onDrop={
+                canReorder
+                  ? (event) => {
+                      event.preventDefault();
+                      moveSkill(
+                        records.findIndex(({ id }) => id === dragging),
+                        index,
+                      );
+                      setDragging(null);
+                    }
+                  : undefined
+              }
+            >
               <div>
                 {isDraft && (
                   <label>
@@ -461,6 +761,7 @@ function Editor({ section, csrf }) {
                     />{" "}
                   </label>
                 )}
+                {skills && <SkillIcon name={row.name} preview />}
                 <strong>{displayName(row)}</strong>
                 <p className="small">
                   {[
@@ -474,6 +775,41 @@ function Editor({ section, csrf }) {
                 </p>
               </div>
               <div className="actions">
+                {skills && (
+                  <>
+                    <span
+                      className="skill-drag-handle"
+                      draggable={canReorder}
+                      title={"Drag to reorder " + row.name}
+                      onDragStart={(event) => {
+                        event.dataTransfer.effectAllowed = "move";
+                        event.dataTransfer.setData("text/plain", row.id);
+                        setDragging(row.id);
+                      }}
+                      onDragEnd={() => setDragging(null)}
+                    >
+                      <span aria-hidden="true">⠿</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="button ghost"
+                      aria-label={"Move " + row.name + " up"}
+                      disabled={!canReorder || index === 0}
+                      onClick={() => moveSkill(index, index - 1)}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      className="button ghost"
+                      aria-label={"Move " + row.name + " down"}
+                      disabled={!canReorder || index === records.length - 1}
+                      onClick={() => moveSkill(index, index + 1)}
+                    >
+                      ↓
+                    </button>
+                  </>
+                )}
                 <button className="button ghost" onClick={() => edit(row)}>
                   Edit
                 </button>
@@ -645,7 +981,8 @@ function Media({ csrf }) {
         <>
           <p>
             Upload JPEG, PNG, WebP or PDF up to 3 MB. Deleted files may remain
-            in Git history. Keep sensitive documents out of the repository.
+            in publication history. Upload only files you intend to use in the
+            portfolio.
           </p>
           <label
             className="drop"
@@ -724,7 +1061,7 @@ function Media({ csrf }) {
                       setConfirm({
                         title: "Delete this file?",
                         description:
-                          "The file may remain in the repository history.",
+                          "The file may remain in publication history.",
                         danger: true,
                         run: () =>
                           mutation.run(
@@ -786,7 +1123,11 @@ function Deployments({ csrf }) {
               </article>
             ))
           ) : (
-            <p>No production runs found.</p>
+            <p>
+              {local
+                ? "Local publications appear immediately. Production workflow runs are available in the hosted dashboard."
+                : "No production runs found."}
+            </p>
           )}
         </div>
       ) : (
@@ -806,14 +1147,17 @@ function Deployments({ csrf }) {
                 onClick={() =>
                   setConfirm({
                     title: "Restore this publication?",
-                    description:
-                      "A new commit will queue the restored version for deployment.",
+                    description: local
+                      ? "This version will be shown on the local public portfolio."
+                      : "A new commit will queue the restored version for deployment.",
                     run: () =>
                       mutation.run(
                         "restore",
                         "POST",
                         { head: overview.data.head, version: version.sha },
-                        "Restore committed. Deployment pending.",
+                        local
+                          ? "Local publication restored."
+                          : "Restore committed. Deployment pending.",
                       ),
                   })
                 }
@@ -857,30 +1201,59 @@ function Module({ csrf }) {
     <p>Module not found.</p>
   );
 }
-function Login() {
-  const location = useLocation(),
-    error = new URLSearchParams(location.search).get("error");
+function Login({ onSignIn }) {
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setError("");
+    try {
+      await request("/api/auth/login", "POST", fields);
+      onSignIn();
+    } catch (error) {
+      setError(error.message);
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="card login">
       <span className="mark">
         <Code2 size={20} />
       </span>
       <h1>Portfolio admin</h1>
-      <p>
-        Sign in with the GitHub account authorized to manage this portfolio.
-      </p>
-      <Feedback
-        error={
-          error === "account"
-            ? "This GitHub account is unauthorized."
-            : error
-              ? "GitHub sign-in could not be completed. Try again."
-              : ""
-        }
-      />
-      <a className="button" href="/api/auth/login">
-        Continue with GitHub <ArrowUpRight size={16} />
-      </a>
+      <form onSubmit={submit}>
+        <label>
+          Email
+          <input name="email" type="email" autoComplete="username" required />
+        </label>
+        <label>
+          Password
+          <input
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            required
+          />
+        </label>
+        <div className="actions">
+          <button className="button" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+          <button
+            type="button"
+            className="button ghost"
+            onClick={() => setShowPassword(!showPassword)}
+          >
+            {showPassword ? "Hide password" : "Show password"}
+          </button>
+        </div>
+      </form>
+      <Feedback error={error} />
       <p>
         <Link to="/">Back to portfolio</Link>
       </p>
@@ -903,7 +1276,7 @@ export default function Admin() {
     );
   if (!user)
     return location.pathname === "/admin/login" ? (
-      <Login />
+      <Login onSignIn={() => setRev(rev + 1)} />
     ) : (
       <Navigate to="/admin/login" replace />
     );

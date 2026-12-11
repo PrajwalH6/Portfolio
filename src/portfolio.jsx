@@ -1,19 +1,20 @@
-import React, { useEffect, useState } from "react";
-import {
-  ArrowDown,
-  ArrowDownToLine,
-  ArrowLeft,
-  ArrowUpRight,
-  Code2,
-  Copy,
-  MapPin,
-  Menu,
-  Moon,
-  Sun,
-} from "lucide-react";
-import { MotionConfig, motion as Motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import ArrowDown from "lucide-react/dist/esm/icons/arrow-down.js";
+import ArrowDownToLine from "lucide-react/dist/esm/icons/arrow-down-to-line.js";
+import ArrowUpRight from "lucide-react/dist/esm/icons/arrow-up-right.js";
+import Code2 from "lucide-react/dist/esm/icons/code-xml.js";
+import Copy from "lucide-react/dist/esm/icons/copy.js";
+import Mail from "lucide-react/dist/esm/icons/mail.js";
+import MapPin from "lucide-react/dist/esm/icons/map-pin.js";
+import Menu from "lucide-react/dist/esm/icons/menu.js";
+import Moon from "lucide-react/dist/esm/icons/moon.js";
+import Sun from "lucide-react/dist/esm/icons/sun.js";
 import { Link, useLocation } from "react-router-dom";
 import { title } from "../shared/catalog.js";
+import { SkillCards } from "./skills.jsx";
+import { ProjectCard, ProjectPage } from "./project-showcase.jsx";
+export { ProjectCard } from "./project-showcase.jsx";
+import { Certificates } from "./certificates.jsx";
 const display = [
   "about",
   "skills",
@@ -84,38 +85,6 @@ function Document({ src, label: description }) {
     </div>
   ) : null;
 }
-export function ProjectCard({ project, preview }) {
-  return (
-    <article className="project-card card">
-      <div className="project-cover">
-        {project.cover ? (
-          <Image src={project.cover} alt={project.title + " cover"} />
-        ) : (
-          <Code2 aria-hidden="true" size={40} />
-        )}
-      </div>
-      <div className="project-info">
-        <div className="muted small">
-          {[
-            project.category,
-            project.featured ? "Featured" : null,
-            project.status,
-          ]
-            .filter(Boolean)
-            .join(" / ")}
-        </div>
-        <h3>{project.title}</h3>
-        <p>{project.summary}</p>
-        <Tags values={project.stack} />
-        {!preview && (
-          <Link className="text-link" to={"/projects/" + project.slug}>
-            View project <ArrowUpRight size={16} />
-          </Link>
-        )}
-      </div>
-    </article>
-  );
-}
 function Projects({ rows, preview }) {
   const [filter, setFilter] = useState("");
   const options = [
@@ -144,7 +113,7 @@ function Projects({ rows, preview }) {
           </select>
         </label>
       )}
-      <div className="cards">
+      <div className="project-grid cards">
         {visible.map((project) => (
           <ProjectCard key={project.id} project={project} preview={preview} />
         ))}
@@ -153,91 +122,9 @@ function Projects({ rows, preview }) {
     </>
   );
 }
-function ProjectPage({ project }) {
-  return (
-    <main id="main" className="shell section detail">
-      <Link to="/#projects" className="text-link">
-        <ArrowLeft size={18} /> All projects
-      </Link>
-      <header>
-        <p className="eyebrow">{project.category || "Project"}</p>
-        <h1>{project.title}</h1>
-        <p className="lede">{project.summary}</p>
-        <Tags values={project.stack} />
-        <div className="actions">
-          <External to={project.github} className="button ghost">
-            GitHub <ArrowUpRight size={16} />
-          </External>
-          <External to={project.live} className="button">
-            Live demo <ArrowUpRight size={16} />
-          </External>
-          <External to={project.video} className="button ghost">
-            Watch demo
-          </External>
-        </div>
-      </header>
-      <Image
-        src={project.cover}
-        alt={project.title + " cover"}
-        className="detail-cover"
-      />
-      <p className="muted">
-        {[project.status, project.startDate, project.endDate]
-          .filter(Boolean)
-          .join(" / ")}
-      </p>
-      {[
-        ["Overview", "description"],
-        ["Problem", "problem"],
-        ["Solution", "solution"],
-        ["My contribution", "contribution"],
-        ["Architecture", "architecture"],
-        ["Challenges and learnings", "learnings"],
-      ].map(([heading, key]) => (
-        <Block key={key} heading={heading} value={project[key]} />
-      ))}
-      <Items heading="Key features" values={project.features} />
-      {project.screenshots?.length > 0 && (
-        <section>
-          <h2>Gallery</h2>
-          <div className="cards">
-            {project.screenshots.map((src, index) => (
-              <a key={index} href={src}>
-                <Image
-                  src={src}
-                  alt={project.title + " screenshot " + (index + 1)}
-                />
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-    </main>
-  );
-}
 function SectionContent({ name, rows, preview }) {
   if (name === "projects") return <Projects rows={rows} preview={preview} />;
-  if (name === "skills") {
-    const groups = new Map();
-    for (const row of rows) {
-      const category = row.category || "Technical skills";
-      groups.set(category, [...(groups.get(category) || []), row]);
-    }
-    return (
-      <div className="cards">
-        {Array.from(groups).map(([category, items]) => (
-          <article className="card padded" key={category}>
-            <h3>{category}</h3>
-            <Tags
-              values={items.map((row) =>
-                [row.icon, row.name, row.proficiency].filter(Boolean).join(" "),
-              )}
-            />
-          </article>
-        ))}
-      </div>
-    );
-  }
+  if (name === "skills") return <SkillCards rows={rows} />;
   if (name === "about") {
     const row = rows[0];
     return (
@@ -265,7 +152,13 @@ function SectionContent({ name, rows, preview }) {
     );
   }
   return (
-    <div className={name === "experience" ? "timeline" : "cards"}>
+    <div
+      className={
+        ["experience", "education"].includes(name)
+          ? "timeline portfolio-timeline"
+          : "cards"
+      }
+    >
       {rows.map((row) => (
         <article key={row.id} className="card padded record">
           <Image
@@ -353,6 +246,9 @@ export function Portfolio({ content, preview = false }) {
       ...display,
     ]),
   ].filter((key) => (key === "contact" ? contact : content[key]?.length));
+  const navigation = useRef(null);
+  const toggle = useRef(null);
+  const sectionKey = order.join("|");
   const [theme, setTheme] = useState("dark");
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState("home");
@@ -407,7 +303,83 @@ export function Portfolio({ content, preview = false }) {
     for (const item of document.querySelectorAll("main > [id]"))
       observer.observe(item);
     return () => observer.disconnect();
-  }, [preview, detail]);
+  }, [preview, detail, sectionKey]);
+  useEffect(() => {
+    const header = navigation.current;
+    if (preview || !header) return;
+    let frame;
+    const update = () => {
+      frame = undefined;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      header.dataset.scrolled = String(window.scrollY > 12);
+      header.style.setProperty(
+        "--page-progress",
+        String(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0),
+      );
+    };
+    const schedule = () => {
+      if (frame === undefined) frame = requestAnimationFrame(update);
+    };
+    const resize =
+      "ResizeObserver" in window ? new ResizeObserver(schedule) : null;
+    resize?.observe(document.body);
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      resize?.disconnect();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [preview, location.pathname]);
+  useEffect(() => {
+    if (
+      preview ||
+      detail ||
+      !("IntersectionObserver" in window) ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+    )
+      return;
+    const targets = [
+      ...document.querySelectorAll(
+        ".portfolio main > .section > h2, .portfolio .project-card, .portfolio .certificate-card, .portfolio .skill-card, .portfolio .portfolio-timeline .record",
+      ),
+    ];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            entry.target.classList.add("portfolio-revealed");
+            observer.unobserve(entry.target);
+          }
+      },
+      { threshold: 0.12 },
+    );
+    for (const target of targets)
+      if (!target.classList.contains("portfolio-revealed"))
+        observer.observe(target);
+    return () => observer.disconnect();
+  }, [preview, detail, sectionKey]);
+  useEffect(() => {
+    if (!menu) return;
+    const dismiss = (event) => {
+      if (event.key === "Escape") {
+        setMenu(false);
+        toggle.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [menu]);
+  const headline =
+    profile.designation ||
+    profile.introduction?.match(/^I am an? (.{8,110}?) with /i)?.[1];
+  const introduction =
+    !profile.designation && headline
+      ? profile.introduction?.replace(
+          /^I am an? .{8,110}? with a strong interest in /i,
+          "I’m interested in ",
+        )
+      : profile.introduction;
   const name = profile.name || settings.siteTitle || "Developer portfolio";
   const initials = profile.name
     ?.split(/\s+/)
@@ -417,14 +389,14 @@ export function Portfolio({ content, preview = false }) {
     .toUpperCase();
   const unknown = !preview && !detail && location.pathname !== "/";
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <div className="portfolio">
         {!preview && (
           <>
             <a className="skip" href="#main">
               Skip to content
             </a>
-            <header className="site-header">
+            <header className="site-header" ref={navigation}>
               <div className="shell nav">
                 <Link to="/#home" className="wordmark">
                   <span className="mark">
@@ -435,6 +407,8 @@ export function Portfolio({ content, preview = false }) {
                 <button
                   type="button"
                   className="icon-button menu-toggle"
+                  ref={toggle}
+                  aria-controls="portfolio-navigation"
                   aria-label="Toggle navigation"
                   aria-expanded={menu}
                   onClick={() => setMenu(!menu)}
@@ -443,6 +417,7 @@ export function Portfolio({ content, preview = false }) {
                 </button>
                 <nav
                   className={menu ? "nav-links open" : "nav-links"}
+                  id="portfolio-navigation"
                   aria-label="Portfolio navigation"
                 >
                   {["home", ...order].map((key) => (
@@ -488,7 +463,11 @@ export function Portfolio({ content, preview = false }) {
           </>
         )}
         {project ? (
-          <ProjectPage project={project} />
+          <ProjectPage
+            key={project.id}
+            project={project}
+            projects={content.projects}
+          />
         ) : detail || unknown ? (
           <main id="main" className="shell section">
             <h1>Page not found</h1>
@@ -498,7 +477,13 @@ export function Portfolio({ content, preview = false }) {
           <main id="main" className="shell">
             <section
               id="home"
-              className={"hero " + (!profile.name ? "empty-hero" : "")}
+              className={[
+                "hero",
+                !profile.name && "empty-hero",
+                profile.photo && "hero-with-photo",
+              ]
+                .filter(Boolean)
+                .join(" ")}
             >
               <div className="hero-copy">
                 {profile.availability && (
@@ -507,19 +492,15 @@ export function Portfolio({ content, preview = false }) {
                     {profile.availability}
                   </p>
                 )}
-                {profile.designation && (
-                  <p className="eyebrow">{profile.designation}</p>
-                )}
                 <h1>{name}</h1>
-                {profile.introduction && (
-                  <p className="lede">{profile.introduction}</p>
-                )}
+                {headline && <p className="hero-headline">{headline}</p>}
+                {introduction && <p className="lede">{introduction}</p>}
                 {profile.location && (
                   <p className="location">
                     <MapPin size={16} /> {profile.location}
                   </p>
                 )}
-                <div className="actions">
+                <div className="actions hero-actions">
                   {content.projects?.length > 0 && (
                     <a href="#projects" className="button">
                       View projects <ArrowDown size={16} />
@@ -528,6 +509,11 @@ export function Portfolio({ content, preview = false }) {
                   {resume?.file && (
                     <a className="button ghost" href={resume.file} download>
                       Download résumé <ArrowDownToLine size={16} />
+                    </a>
+                  )}
+                  {contact && (
+                    <a href="#contact" className="button ghost">
+                      Contact me <Mail size={16} aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -559,15 +545,19 @@ export function Portfolio({ content, preview = false }) {
               )}
             </section>
             {order.map((key) => (
-              <Motion.section
-                layout={false}
-                id={key}
-                className="section"
-                key={key}
-              >
-                <h2>{label(key)}</h2>
-                {key === "contact" ? (
-                  <div className="card padded">
+              <section id={key} className="section" key={key}>
+                <h2>
+                  {key === "certifications"
+                    ? "Certifications & Achievements"
+                    : label(key)}
+                </h2>
+                {key === "certifications" ? (
+                  <Certificates
+                    rows={content.certifications}
+                    achievementCount={content.achievements?.length}
+                  />
+                ) : key === "contact" ? (
+                  <div className="card padded contact-panel">
                     <div className="actions">
                       {profile.email && (
                         <>
@@ -612,7 +602,7 @@ export function Portfolio({ content, preview = false }) {
                     preview={preview}
                   />
                 )}
-              </Motion.section>
+              </section>
             ))}
           </main>
         )}
@@ -629,11 +619,21 @@ export function Portfolio({ content, preview = false }) {
                   </External>
                 ))}
               </div>
-              <a href={detail || unknown ? "/#home" : "#home"}>Back to top ↑</a>
+              {profile.email && (
+                <a className="footer-email" href={"mailto:" + profile.email}>
+                  {profile.email}
+                </a>
+              )}
+              <a
+                className="footer-top button ghost"
+                href={detail || unknown ? "/#home" : "#home"}
+              >
+                Back to top ↑
+              </a>
             </div>
           </footer>
         )}
       </div>
-    </MotionConfig>
+    </>
   );
 }

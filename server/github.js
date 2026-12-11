@@ -1,19 +1,19 @@
 import { config, HttpError } from "./http.js";
 import { mediaPath } from "../shared/catalog.js";
-export const draft = "content/drafts/portfolio.json";
-export const published = "content/published/portfolio.json";
-export const allowedPath = (path) =>
-  [draft, published].includes(path) || mediaPath.test(path);
+import { allowedPath } from "./storage.js";
+export { allowedPath, draft, published } from "./storage.js";
 export class Repository {
   constructor(request = fetch) {
     this.request = request;
-    this.branch = config("GITHUB_CONTENT_BRANCH");
-    this.token = config("GITHUB_CONTENT_TOKEN");
+    const missing =
+      "Configure the GitHub repository and content token to load, save, or publish portfolio content.";
+    this.branch = config("GITHUB_CONTENT_BRANCH", missing);
+    this.token = config("GITHUB_CONTENT_TOKEN", missing);
     this.repo =
       "/repos/" +
-      encodeURIComponent(config("GITHUB_REPOSITORY_OWNER")) +
+      encodeURIComponent(config("GITHUB_REPOSITORY_OWNER", missing)) +
       "/" +
-      encodeURIComponent(config("GITHUB_REPOSITORY_NAME"));
+      encodeURIComponent(config("GITHUB_REPOSITORY_NAME", missing));
   }
   async api(path, method = "GET", data) {
     let response;
@@ -132,6 +132,19 @@ export class Repository {
       sha: entry.sha,
       message: entry.commit.message,
       date: entry.commit.committer?.date,
+    }));
+  }
+  async deployments() {
+    const result = await this.api(
+      "/actions/workflows/deploy.yml/runs?per_page=15",
+    );
+    return result.workflow_runs.map((run) => ({
+      id: run.id,
+      status: run.status,
+      conclusion: run.conclusion,
+      url: run.html_url,
+      sha: run.head_sha,
+      date: run.created_at,
     }));
   }
   async media(ref) {

@@ -12,7 +12,13 @@ export default defineConfig({
   },
   webServer: {
     command: "node scripts/dev.js --isolated",
-    env: { APP_URL: origin, PORT: "4179" },
+    env: {
+      APP_URL: origin,
+      PORT: "4179",
+      ADMIN_EMAIL: "browser-admin@example.test",
+      ADMIN_PASSWORD: "browser-fixture-password",
+      GITHUB_CONTENT_TOKEN: "",
+    },
     url: origin,
     timeout: 90_000,
     reuseExistingServer: false,

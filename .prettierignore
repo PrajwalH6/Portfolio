@@ -3,3 +3,5 @@ content/media/
 .generated/
 test-results/
 playwright-report/
+server/admin-credentials.local.json
+.portfolio-local/

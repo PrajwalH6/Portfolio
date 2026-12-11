@@ -5,6 +5,7 @@ export default [
     ignores: [
       "dist/**",
       ".generated/**",
+      ".portfolio-local/**",
       "playwright-report/**",
       "test-results/**",
     ],

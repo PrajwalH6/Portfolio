@@ -4,8 +4,7 @@ All responses from the API are private and non-cacheable. JSON mutation requests
 
 | Method | Route                           | Input or result                                           |
 | ------ | ------------------------------- | --------------------------------------------------------- |
-| GET    | /api/auth/login                 | Redirect to GitHub                                        |
-| GET    | /api/auth/callback              | Verify state, exchange code, start session                |
+| POST   | /api/auth/login                 | Verify email and password and start a session             |
 | GET    | /api/auth/session               | Current login and CSRF token, or null                     |
 | POST   | /api/auth/logout                | Empty JSON object                                         |
 | GET    | /api/admin/overview             | Draft and published documents, head, recent draft commits |

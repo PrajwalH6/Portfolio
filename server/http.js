@@ -4,9 +4,12 @@ export class HttpError extends Error {
     this.status = status;
   }
 }
-export function config(name) {
+export function config(
+  name,
+  missingMessage = "Server configuration is incomplete",
+) {
   const value = process.env[name];
-  if (!value) throw new HttpError(503, "Server configuration is incomplete");
+  if (!value) throw new HttpError(503, missingMessage);
   return value;
 }
 export function appOrigin() {
@@ -17,10 +20,10 @@ export function json(res, data, status = 200) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.end(JSON.stringify(data));
 }
-export async function body(req) {
+export async function body(req, limit = 4_100_000) {
   if (req.headers["content-type"]?.split(";")[0] !== "application/json")
     throw new HttpError(415, "Use application/json");
-  const limit = 4_100_000;
+
   if (Number(req.headers["content-length"]) > limit)
     throw new HttpError(413, "Request is too large");
   if (req.body !== undefined) {

@@ -1,0 +1,103 @@
+export const skillCategories = [
+  "Programming languages",
+  "Frontend",
+  "Backend",
+  "Databases",
+  "Cloud & DevOps",
+  "Tools",
+  "Data & AI",
+  "Mobile",
+];
+export const skillProficiencies = ["Beginner", "Intermediate", "Advanced"];
+
+export const technologies = [
+  ["Android", "android", "Mobile"],
+  ["Angular", "angular", "Frontend"],
+  ["AngularJS", "angularjs", "Frontend", "Angular.js"],
+  ["Bash", "bash", "Tools", "Shell"],
+  ["Bootstrap", "bootstrap", "Frontend"],
+  ["C", "c", "Programming languages"],
+  ["C#", "csharp", "Programming languages", "C Sharp", "CSharp"],
+  ["C++", "cplusplus", "Programming languages", "CPP", "C Plus Plus"],
+  ["CSS", "css3", "Frontend", "CSS3"],
+  ["Django", "django", "Backend"],
+  ["Docker", "docker", "Cloud & DevOps"],
+  ["Express", "express", "Backend", "Express.js", "ExpressJS"],
+  ["FastAPI", "fastapi", "Backend"],
+  ["Figma", "figma", "Tools"],
+  ["Firebase", "firebase", "Cloud & DevOps"],
+  ["Flutter", "flutter", "Mobile"],
+  ["Git", "git", "Tools"],
+  ["GitHub", "github", "Tools"],
+  ["GitLab", "gitlab", "Tools"],
+  ["Go", "go", "Programming languages", "Golang"],
+  [
+    "Google Cloud",
+    "googlecloud",
+    "Cloud & DevOps",
+    "GCP",
+    "Google Cloud Platform",
+  ],
+  ["GraphQL", "graphql", "Backend"],
+  ["HTML", "html5", "Frontend", "HTML5"],
+  ["Java", "java", "Programming languages"],
+  ["JavaScript", "javascript", "Programming languages", "JS", "ECMAScript"],
+  ["Kotlin", "kotlin", "Programming languages"],
+  ["Kubernetes", "kubernetes", "Cloud & DevOps", "K8s"],
+  ["Linux", "linux", "Tools"],
+  ["MongoDB", "mongodb", "Databases"],
+  ["MySQL", "mysql", "Databases"],
+  [".NET", "dotnetcore", "Backend", "dotnet", ".NET Core"],
+  ["Next.js", "nextjs", "Frontend", "NextJS", "Next JS"],
+  ["Node.js", "nodejs", "Backend", "Node", "NodeJS", "Node JS"],
+  ["NumPy", "numpy", "Data & AI"],
+  ["PHP", "php", "Programming languages"],
+  ["PostgreSQL", "postgresql", "Databases", "Postgres"],
+  ["Postman", "postman", "Tools"],
+  ["Python", "python", "Programming languages", "Python 3"],
+  ["PyTorch", "pytorch", "Data & AI"],
+  ["React", "react", "Frontend", "React.js", "ReactJS", "React JS"],
+  ["Redis", "redis", "Databases"],
+  ["Ruby", "ruby", "Programming languages"],
+  ["Rust", "rust", "Programming languages"],
+  ["SQLite", "sqlite", "Databases"],
+  ["Spring", "spring", "Backend", "Spring Boot"],
+  ["Supabase", "supabase", "Databases"],
+  ["Svelte", "svelte", "Frontend"],
+  ["Swift", "swift", "Programming languages"],
+  ["Tailwind CSS", "tailwindcss", "Frontend", "Tailwind", "TailwindCSS"],
+  ["Terraform", "terraform", "Cloud & DevOps"],
+  ["TypeScript", "typescript", "Programming languages", "TS"],
+  ["Vercel", "vercel", "Cloud & DevOps"],
+  ["Vue.js", "vuejs", "Frontend", "Vue", "VueJS", "Vue JS"],
+  ["AWS", "amazonwebservices", "Cloud & DevOps", "Amazon Web Services"],
+  ["Azure", "azure", "Cloud & DevOps", "Microsoft Azure"],
+  ["Elasticsearch", "elasticsearch", "Databases"],
+  ["Jenkins", "jenkins", "Cloud & DevOps"],
+  ["Jupyter", "jupyter", "Data & AI", "Jupyter Notebook"],
+  ["npm", "npm", "Tools"],
+  ["pandas", "pandas", "Data & AI"],
+  ["Vite", "vitejs", "Frontend", "Vite.js", "ViteJS"],
+  ["Visual Studio Code", "vscode", "Tools", "VS Code", "VSCode"],
+  ["WordPress", "wordpress", "Backend"],
+].map(([name, icon, category, ...aliases]) => ({
+  name,
+  icon,
+  category,
+  aliases,
+}));
+
+export const skillTextKey = (text) =>
+  text.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+
+const names = new Map(
+  technologies.flatMap((technology) =>
+    [technology.name, ...technology.aliases].map((name) => [
+      skillTextKey(name),
+      technology,
+    ]),
+  ),
+);
+export const technologyFor = (name = "") => names.get(skillTextKey(name));
+export const skillKey = (name) =>
+  technologyFor(name)?.icon ?? skillTextKey(name);

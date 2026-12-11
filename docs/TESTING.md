@@ -4,4 +4,4 @@ Run the checks in the README on Node.js 22. Vitest validates schemas, safe URLs,
 
 Responsive viewports are 360×800, 390×844, 768×1024, 1024×768, 1440×900, and 1920×1080. The suite checks public and admin horizontal overflow and captures the 390 and 1440 layouts under `test-results/`.
 
-Hosted verification requires the private repository, OAuth app, and Vercel project. Verify OAuth, API rewrites, provider permissions, GitHub Actions execution, Vercel status and rollback, and live production content after setup. Run Lighthouse against the populated production URL. Review any browser-PDF preview differences against the final hosting configuration.
+Hosted verification requires the private repository, hosted administrator credentials, and Vercel project. Verify sign-in and sign-out, API rewrites, provider permissions, GitHub Actions execution, Vercel status and rollback, and live production content after setup. Run Lighthouse against the populated production URL. Review any browser-PDF preview differences against the final hosting configuration.

@@ -6,3 +6,6 @@ dist/
 .vercel/
 playwright-report/
 test-results/
+server/admin-credentials.local.json
+.portfolio-local/
+/utils/*.pdf

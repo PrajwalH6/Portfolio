@@ -5,6 +5,7 @@ import {
   singleton,
   mediaPath,
   references,
+  projectIcons,
 } from "./catalog.js";
 export const safeUrl = z
   .string()
@@ -36,6 +37,38 @@ const dataTypes = {
   list: z.array(short.min(1)).max(40),
   media,
   mediaList: z.array(media).max(20),
+  details: z
+    .array(
+      z.strictObject({
+        title: short.min(1),
+        description: text.min(1),
+        icon: z.enum(projectIcons).optional(),
+      }),
+    )
+    .max(40),
+  metrics: z
+    .array(
+      z.strictObject({
+        label: short.min(1),
+        value: short.min(1),
+        unit: short.optional(),
+        description: text.optional(),
+        icon: z.enum(projectIcons).optional(),
+        order: z.number().int().min(0).max(9999).optional(),
+      }),
+    )
+    .max(20),
+  results: z
+    .array(
+      z.strictObject({
+        label: short.min(1),
+        model: short.optional(),
+        value: z.number(),
+        highlight: z.boolean().optional(),
+      }),
+    )
+    .max(40),
+  chart: z.enum(["bar", "line", "table"]),
 };
 const required = {
   profile: "name",

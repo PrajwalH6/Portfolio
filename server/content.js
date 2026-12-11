@@ -12,8 +12,15 @@ import {
   validatePublished,
 } from "../shared/schema.js";
 import { validateBytes } from "../shared/media.js";
-import { draft, published } from "./github.js";
+import { draft, published } from "./storage.js";
 import { body, HttpError, json } from "./http.js";
+import {
+  assignSkillOrder,
+  checkSkillName,
+  checkSkillProficiency,
+  orderedSkills,
+  skillMutation,
+} from "./skills.js";
 const sha = z.string().regex(/^[a-f0-9]{40}$/);
 const location = z.string().regex(mediaPath);
 const selection = z.strictObject({
@@ -31,6 +38,7 @@ const used = (document, path) =>
       .map((row) => ({ section, id: row.id })),
   );
 export async function planPublication(repo, head, drafts, live, selected) {
+  const originalSkills = live.skills || [];
   const changes = {};
   for (const { section, id, remove } of selected) {
     const row = drafts[section]?.find((item) => item.id === id);
@@ -63,12 +71,23 @@ export async function planPublication(repo, head, drafts, live, selected) {
     }
     live[section].push(next);
   }
+  for (const { section, id, remove } of selected) {
+    if (section !== "skills" || remove) continue;
+    const row = live.skills.find((item) => item.id === id);
+    checkSkillName(
+      row,
+      originalSkills.find((item) => item.id === id),
+      live.skills,
+    );
+  }
   changes[published] = await repo.jsonBlob(validatePublished(live));
   return changes;
 }
 export async function content(req, res, url, parts, repo) {
   const [route, section, id] = parts;
   const method = req.method;
+  if (route === "skills" && ["bulk", "reorder"].includes(section) && !id)
+    return skillMutation(req, res, section, repo);
   if (route === "content" && sections.includes(section)) {
     const head = await repo.head();
     const [drafts, live] = await Promise.all([
@@ -106,16 +125,29 @@ export async function content(req, res, url, parts, repo) {
       drafts[section] = rows.filter((row) => row.id !== id);
     } else {
       const now = new Date().toISOString();
+      const skill = section === "skills";
+      if (skill && !existing && orderedSkills(drafts, live).length >= 150)
+        throw new HttpError(400, "The portfolio supports up to 150 skills.");
       const row = recordSchemas[section].parse({
         ...input.item,
+        ...(skill && {
+          order: existing?.order ?? assignSkillOrder(drafts, live, 1, now),
+        }),
         id: existing?.id || randomUUID(),
         createdAt: existing?.createdAt || now,
         updatedAt: now,
         status: "draft",
       });
+      if (skill) {
+        checkSkillName(row, existing, [...rows, ...(live.skills || [])]);
+        checkSkillProficiency(row, existing);
+      }
       for (const path of new Set(references(section, row)))
         await repo.file(path, head);
-      drafts[section] = [...rows.filter((item) => item.id !== row.id), row];
+      drafts[section] = [
+        ...(drafts[section] || []).filter((item) => item.id !== row.id),
+        row,
+      ];
     }
     const next = await repo.commit(
       head,
@@ -137,7 +169,19 @@ export async function content(req, res, url, parts, repo) {
   }
   if (route === "publish" && method === "POST") {
     const input = z
-      .strictObject({ head: sha, items: z.array(selection).min(1).max(75) })
+      .strictObject({
+        head: sha,
+        items: z
+          .array(selection)
+          .min(1)
+          .max(150)
+          .refine(
+            (items) =>
+              items.length <= 75 ||
+              items.every(({ section }) => section === "skills"),
+            "Select at most 75 records when publishing multiple sections",
+          ),
+      })
       .parse(await body(req));
     if ((await repo.head()) !== input.head)
       throw new HttpError(
@@ -206,19 +250,7 @@ export async function content(req, res, url, parts, repo) {
     });
   }
   if (route === "deployments" && method === "GET") {
-    const result = await repo.api(
-      "/actions/workflows/deploy.yml/runs?per_page=15",
-    );
-    return json(res, {
-      runs: result.workflow_runs.map((run) => ({
-        id: run.id,
-        status: run.status,
-        conclusion: run.conclusion,
-        url: run.html_url,
-        sha: run.head_sha,
-        date: run.created_at,
-      })),
-    });
+    return json(res, { runs: await repo.deployments() });
   }
   if (route === "media") {
     if (method === "GET" && section === "file") {

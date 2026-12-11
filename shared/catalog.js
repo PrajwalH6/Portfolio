@@ -5,13 +5,13 @@ export const fields = {
     "biography:text objectives:text interests:list introduction:text status highlights:list",
   skills: "name icon category proficiency",
   projects:
-    "title slug summary:text description:text cover:media screenshots:mediaList category stack:list problem:text solution:text features:list contribution:text architecture:text learnings:text github:url live:url video:url startDate:date endDate:date status featured:bool",
+    "title slug summary:text description:text cover:media screenshots:mediaList category stack:list problem:text solution:text features:list contribution:text architecture:text learnings:text github:url live:url video:url startDate:date endDate:date displayTitle subtitle projectStatus cardHighlights:list technicalConcepts:list outcomes:list models:details databaseDesign:text historicalVerification:text tradeoffs:text featured:bool overview:text architectureImage:media architectureComponents:details featureCards:details designPatterns:details designPrinciples:details workflowTitle workflow:list lifecycleTitle lifecycle:list lifecycleCancellation lifecycleNote:text metrics:metrics results:results resultsNote:text resultsUnit resultChart:chart screenshotCaptions:list challenges:details lessons:details",
   experience:
     "company role logo:media type startDate:date endDate:date current:bool responsibilities:list technologies:list accomplishments:list link:url",
   education:
     "institution degree specialization startYear endYear grade coursework:list accomplishments:list logo:media",
   certifications:
-    "title organization issueDate:date expiryDate:date credentialId verification:url file:media description:text",
+    "title subtitle organization category certificateType issueDate:date issueLabel startDate:date endDate:date duration expiryDate:date credentialId verification:url file:media thumbnail:media issuerLogo:media documentName description:text skills:list sgpa semester recognition department featured:bool technology accent",
   achievements:
     "title organization date:date description:text image:media document:media verification:url",
   "coding-profiles": "platform url:url statistics:list",
@@ -53,3 +53,25 @@ export function references(section, item) {
         : [],
   );
 }
+
+export const projectIcons = [
+  "activity",
+  "target",
+  "layers",
+  "timer",
+  "database",
+  "boxes",
+  "network",
+  "users",
+  "shield-check",
+  "car",
+  "calendar-check",
+  "calendar-days",
+  "package-plus",
+  "calculator",
+  "clipboard-list",
+  "bell",
+  "route",
+  "receipt",
+  "layout-dashboard",
+];

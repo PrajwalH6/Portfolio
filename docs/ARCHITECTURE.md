@@ -1,19 +1,15 @@
 # Architecture
 
-Two JSON documents, one draft and one published, each group records by section. Media lives under separate draft and published directories and uses server-generated names. GitHub provides persistence and history. The write credential has access to one private repository and never enters the public bundle.
+Two JSON documents, one draft and one published, each group records by section. Media lives under separate draft and published directories and uses server-generated names. The storage interface uses GitHub for hosted persistence and history. With npm run dev, the storage interface uses local JSON snapshots and media files under the private .portfolio-local directory. Each local publication becomes visible after a single atomic revision update. The write credential has access to one private repository and never enters the public bundle.
 
 ```mermaid
 sequenceDiagram
     participant B as Browser
     participant A as Serverless API
-    participant G as GitHub OAuth
-    B->>A: Start login
-    A-->>B: Signed state cookie and S256 challenge redirect
-    B->>G: Authorize identity
-    G-->>B: Authorization code and state
-    B->>A: Callback
-    A->>G: Exchange code with verifier, then fetch user
-    A-->>B: Signed session for configured numeric user ID
+    participant C as Server-side credentials
+    B->>A: Submit email and password
+    A->>C: Verify credentials
+    A-->>B: Set signed HttpOnly session cookie
 ```
 
 ```mermaid

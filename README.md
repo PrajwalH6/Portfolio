@@ -1,13 +1,13 @@
 # Personal Portfolio
 
-A public developer portfolio and a private GitHub-authenticated editor. The application stores content as JSON and uploaded media as Git files in its own private repository. Vercel serves prerendered pages, static assets, and a Node.js API.
+A public developer portfolio and a private editor with email and password sign-in. The application stores content as JSON and uploaded media as Git files in its own private repository. Vercel serves prerendered pages, static assets, and a Node.js API.
 
 ```mermaid
 flowchart LR
     Visitor --> CDN[Vercel static portfolio]
     Admin --> Editor[React admin dashboard]
     Editor --> API[Vercel Node.js API]
-    API --> OAuth[GitHub OAuth]
+    API --> Credentials[Server-side administrator credentials]
     API --> Repo[Private GitHub repository]
     Repo --> CI[GitHub Actions validation]
     CI --> CDN
@@ -22,17 +22,17 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173/ for the portfolio and http://localhost:5173/admin/login for the editor. Copy `.env.example` to `.env.local` for GitHub operations. Without credentials, the public build runs from checked-in published content. The initial portfolio has empty sections until you publish real information.
+Open the public and admin URLs printed by the dev server. For local admin sign-in, copy server/admin-credentials.example.json to server/admin-credentials.local.json if the local file does not exist, then set your email and password there. Development uses the Git-ignored .portfolio-local directory for content snapshots and media. It seeds from checked-in content on first use. Use the dashboard to save drafts and publish. The local public portfolio updates automatically. The hosted dashboard uses GitHub for content storage.
 
 ## Application
 
 - Public profile, biography, skills, projects and detail pages, experience, education, certifications, achievements, coding profiles, résumé, and contact.
 - Admin content forms, visibility and ordering, media management, saved-draft preview, selective publication, workflow status, and publication restoration.
-- GitHub OAuth with PKCE, a fixed numeric user ID, signed cookies, origin and CSRF verification, and a separate repository credential.
+- Server-validated email and password, signed sessions, origin and CSRF verification, and a separate GitHub repository credential.
 
 ```text
 api/                  Vercel function entry point
-server/               OAuth, request handling, GitHub service, mutations
+server/               Sessions, request handling, GitHub service, mutations
 src/                  React public site and lazy-loaded admin
 shared/               Content schema, catalog, and media validation
 content/              Private published content, drafts, and media
@@ -68,8 +68,8 @@ npm run e2e
 
 GitHub Actions owns production deployments. A draft-only commit stays private and skips deployment. Publishing creates a repository commit and queues CI. If validation or deployment fails, Vercel continues serving the previous deployment. Native Git deployment should remain disabled.
 
-If sign-in fails, check the exact OAuth callback, numeric ID, and `APP_URL`. If saves fail, verify the configured repository, branch, private-repository access, token permissions, and branch rules. A stale edit requires reloading repository state. If deployment fails, inspect the **Production** workflow and review the deployment guide.
+If sign-in fails, check the local credential file or hosted admin secrets and the exact `APP_URL`. If saves fail, verify the configured repository, branch, private-repository access, token permissions, and branch rules. A stale edit requires reloading repository state. If deployment fails, inspect the **Production** workflow and review the deployment guide.
 
 ## Stack
 
-React, Vite, Tailwind CSS, React Router, Framer Motion, Lucide, Zod, Vercel Functions, GitHub REST API and OAuth, Vitest, React Testing Library, Playwright, ESLint, Prettier, and GitHub Actions.
+React, Vite, Tailwind CSS, React Router, Lucide, Zod, Vercel Functions, GitHub REST API, Vitest, React Testing Library, Playwright, ESLint, Prettier, and GitHub Actions.
