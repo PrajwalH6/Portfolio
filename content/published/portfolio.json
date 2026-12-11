@@ -1,1 +1,1076 @@
-{}
+{
+  "profile": [
+    {
+      "id": "c160849b-6624-4508-b271-e8241e27f2aa",
+      "createdAt": "2026-12-08T05:25:35.489Z",
+      "updatedAt": "2026-12-08T05:27:08.503Z",
+      "order": 0,
+      "visible": true,
+      "status": "published",
+      "name": "Prajwal Basavaraj Honagoudar",
+      "introduction": "I am a Computer Science and Engineering student at PES University with a strong interest in software engineering, full-stack development, and problem-solving. I am passionate about building practical, scalable applications, exploring new technologies, and continuously improving my technical skills.",
+      "photo": "content/media/published/4a7e0344-d037-44be-a3c1-5532f649c40d.jpg",
+      "location": "Bengaluru",
+      "github": "https://github.com/PrajwalH6",
+      "linkedin": "https://www.linkedin.com/in/prajwal-honagoudar/",
+      "email": "prajwalhonagoudar6@gmail.com"
+    }
+  ],
+  "projects": [
+    {
+      "id": "1ec8cdd8-d507-48a3-94f5-b36194b20274",
+      "createdAt": "2026-12-08T06:03:20.835Z",
+      "updatedAt": "2026-12-08T06:03:20.835Z",
+      "order": 0,
+      "visible": true,
+      "status": "published",
+      "title": "HPE FastFlow – ML-Based Encrypted Traffic Classification",
+      "slug": "hpe-fastflow",
+      "summary": "An implemented network security prototype that uses machine learning to identify encrypted Model Context Protocol (MCP) traffic from early packet behavior. The reported three-packet model achieved 97.14% test accuracy.",
+      "description": "Project status: Implemented Prototype.\n\nHPE FastFlow combines Rust-based packet capture with Python-based machine learning inference. It distinguishes MCP traffic from non-MCP traffic without decrypting TLS payloads for classification. It measures packet sizes, directions, inter-arrival times, entropy, and other flow statistics, then evaluates tree-based classifiers at progressive packet thresholds.\n\nThe prototype integrates FastAPI inference, a Ratatui monitoring dashboard, a TLS proxy for connection enforcement, and a Docker-based traffic simulation environment.\n\nMachine learning methodology: The generated dataset contained encrypted MCP and non-MCP traffic. The experiment used a stratified 70% training, 15% validation, and 15% test split with random state 42 and selected models by macro F1-score. The full-flow vector had 105 features, and the three-packet model used 10.\n\nReported experimental results from the model analysis report (test accuracy):\n\n3 packets · Extra Trees · 97.14%\n5 packets · Histogram Gradient Boosting · 89.50%\n8 packets · Histogram Gradient Boosting · 88.44%\n10 packets · Histogram Gradient Boosting · 88.74%\n15 packets · Histogram Gradient Boosting · 87.98%\n20 packets · Histogram Gradient Boosting · 88.00%\nFull flow · XGBoost · 86.34%\n\nThe reported three-packet result was 10.80 percentage points above the full-flow result. The experiment covered seven traffic classes, four model families, and six early-packet thresholds.\n\nArtifact and implementation scope: The project brief describes legacy XGBoost JSON artifacts in the archive. The Extra Trees and Histogram Gradient Boosting figures describe reported model evaluation. Deployment of those newer Joblib models remains unverified. The FastAPI confidence-handling branch was incomplete.",
+      "cover": "content/media/published/c0e648d8-8984-429b-81a4-550d100d8e67.png",
+      "category": "Cybersecurity & Machine Learning",
+      "stack": [
+        "Rust",
+        "Python",
+        "FastAPI",
+        "scikit-learn",
+        "XGBoost",
+        "NumPy",
+        "Pandas",
+        "Joblib",
+        "Docker",
+        "Docker Compose",
+        "NGINX",
+        "Node.js",
+        "JavaScript",
+        "Tokio",
+        "libpcap",
+        "Etherparse",
+        "Ratatui",
+        "Model Context Protocol (MCP)",
+        "Groq API",
+        "TLS/HTTPS",
+        "JSON-RPC",
+        "Server-Sent Events (SSE)"
+      ],
+      "problem": "Port-based rules have difficulty distinguishing applications that share encrypted connections and reverse proxy ports. TLS also limits access to application payloads. Early behavioral classification can use observable flow characteristics to identify protocols during a connection.",
+      "solution": "Capture packets, extract statistical and sequential flow features, evaluate early-packet models, and connect classification results to real-time monitoring and proxy-based connection enforcement.",
+      "features": [
+        "Classifies encrypted network traffic using observable behavior without decrypting TLS payloads for inference.",
+        "Rust packet capture and feature extraction with libpcap and Etherparse.",
+        "Early classification at 3, 5, 8, 10, 15, and 20 packets.",
+        "Seven classes: Noise, MCP-Fetch, MCP-Memory, MCP-Filesystem, MCP-GitHub, MCP-Exa, and MCP-Tavily.",
+        "Compares Extra Trees, Random Forest, Histogram Gradient Boosting, and XGBoost.",
+        "FastAPI model inference service.",
+        "Real-time Ratatui terminal dashboard.",
+        "TLS proxy integration for mid-stream connection termination.",
+        "Docker-based traffic simulation and dataset generation.",
+        "Evaluates accuracy, macro F1-score, confusion matrices, and feature importance.",
+        "Joblib model loading and legacy XGBoost JSON compatibility.",
+        "Reproducible stratified training, validation, and testing."
+      ],
+      "architecture": "System architecture diagram: The cover shows the prototype's classification and enforcement flow.\n\n1. Traffic generation: MCP servers, Groq-based clients, and non-MCP generators.\n2. Network infrastructure: Docker Compose, NGINX, and the TLS proxy.\n3. Packet capture: Rust, libpcap, and Etherparse.\n4. Feature extraction: Packet sizes, directions, inter-arrival times, entropy, and flow statistics.\n5. Machine learning: Python, scikit-learn, and XGBoost classifiers.\n6. Inference: FastAPI REST service.\n7. Monitoring: Ratatui terminal dashboard.\n8. Enforcement: TLS proxy connection management.",
+      "learnings": "Technical challenges: Classifying encrypted traffic without application payloads, extracting useful features from short sequences, balancing accuracy with early detection, integrating Rust capture and Python inference, generating representative traffic, managing capture across Docker networks, and connecting predictions to proxy enforcement.\n\nTechnical learnings: Packet capture and flow analysis, TCP/IP and TLS, feature engineering, multiclass classification, tree-based ensembles, model selection and evaluation, asynchronous Rust with Tokio, REST integration, containerized networking, and real-time security monitoring.",
+      "displayTitle": "HPE FastFlow",
+      "subtitle": "ML-Based Encrypted Traffic Classification",
+      "projectStatus": "Implemented Prototype",
+      "featured": true,
+      "overview": "HPE FastFlow combines **Rust-based packet capture** with **Python-based machine learning inference** to distinguish MCP traffic from non-MCP traffic without decrypting TLS payloads for classification. It measures packet sizes, directions, inter-arrival times, entropy, and other flow statistics at progressive packet thresholds.\n\nThe prototype integrates **FastAPI inference**, a **Ratatui dashboard**, TLS proxy enforcement, and Docker-based traffic simulation.\n\n### Experimental methodology\nThe generated MCP and non-MCP traffic dataset was stratified into **70% training, 15% validation, and 15% testing**, with random state 42. Models were selected by macro F1-score. The full-flow vector contained 105 features, and the three-packet model used 10.",
+      "architectureImage": "content/media/published/c0e648d8-8984-429b-81a4-550d100d8e67.png",
+      "architectureComponents": [
+        {
+          "title": "Traffic generation",
+          "description": "MCP servers, Groq-based clients, and non-MCP traffic generators."
+        },
+        {
+          "title": "Network infrastructure",
+          "description": "Docker Compose, NGINX, and the TLS proxy."
+        },
+        {
+          "title": "Packet capture",
+          "description": "Rust, libpcap, and Etherparse."
+        },
+        {
+          "title": "Flow features",
+          "description": "Packet sizes, directions, inter-arrival times, entropy, and flow statistics."
+        },
+        {
+          "title": "Machine learning",
+          "description": "Python, scikit-learn, and XGBoost classifiers."
+        },
+        {
+          "title": "Inference",
+          "description": "FastAPI REST service."
+        },
+        {
+          "title": "Monitoring",
+          "description": "Ratatui terminal dashboard."
+        },
+        {
+          "title": "Enforcement",
+          "description": "TLS proxy connection management."
+        }
+      ],
+      "featureCards": [
+        {
+          "title": "Encrypted traffic classification",
+          "description": "Classifies encrypted network traffic using observable behavior without decrypting TLS payloads for inference."
+        },
+        {
+          "title": "Rust-based packet capture",
+          "description": "Rust packet capture and feature extraction with libpcap and Etherparse."
+        },
+        {
+          "title": "Early-packet thresholds",
+          "description": "Early classification at 3, 5, 8, 10, 15, and 20 packets."
+        },
+        {
+          "title": "Seven traffic classes",
+          "description": "Seven classes: Noise, MCP-Fetch, MCP-Memory, MCP-Filesystem, MCP-GitHub, MCP-Exa, and MCP-Tavily."
+        },
+        {
+          "title": "Classifier comparison",
+          "description": "Compares Extra Trees, Random Forest, Histogram Gradient Boosting, and XGBoost."
+        },
+        {
+          "title": "FastAPI inference",
+          "description": "FastAPI model inference service."
+        },
+        {
+          "title": "Live flow monitoring",
+          "description": "Real-time Ratatui terminal dashboard."
+        },
+        {
+          "title": "TLS proxy enforcement",
+          "description": "TLS proxy integration for mid-stream connection termination."
+        },
+        {
+          "title": "Traffic simulation",
+          "description": "Docker-based traffic simulation and dataset generation."
+        },
+        {
+          "title": "Model evaluation",
+          "description": "Evaluates accuracy, macro F1-score, confusion matrices, and feature importance."
+        },
+        {
+          "title": "Model compatibility",
+          "description": "Joblib model loading and legacy XGBoost JSON compatibility."
+        },
+        {
+          "title": "Reproducible experiments",
+          "description": "Reproducible stratified training, validation, and testing."
+        }
+      ],
+      "metrics": [
+        {
+          "label": "Reported test accuracy",
+          "value": "97.14",
+          "unit": "%",
+          "description": "Three-packet Extra Trees experiment",
+          "icon": "target",
+          "order": 0
+        },
+        {
+          "label": "Early classification threshold",
+          "value": "3",
+          "unit": "packets",
+          "description": "Smallest packet window evaluated",
+          "icon": "timer",
+          "order": 1
+        },
+        {
+          "label": "Traffic classification categories",
+          "value": "7",
+          "unit": "classes",
+          "description": "Noise and six MCP traffic types",
+          "icon": "layers",
+          "order": 2
+        },
+        {
+          "label": "Full-flow feature vector",
+          "value": "105",
+          "unit": "features",
+          "description": "The three-packet model used 10 features",
+          "icon": "activity",
+          "order": 3
+        }
+      ],
+      "results": [
+        {
+          "label": "3 packets",
+          "model": "Extra Trees",
+          "value": 97.14,
+          "highlight": true
+        },
+        {
+          "label": "5 packets",
+          "model": "Histogram Gradient Boosting",
+          "value": 89.5
+        },
+        {
+          "label": "8 packets",
+          "model": "Histogram Gradient Boosting",
+          "value": 88.44
+        },
+        {
+          "label": "10 packets",
+          "model": "Histogram Gradient Boosting",
+          "value": 88.74
+        },
+        {
+          "label": "15 packets",
+          "model": "Histogram Gradient Boosting",
+          "value": 87.98
+        },
+        {
+          "label": "20 packets",
+          "model": "Histogram Gradient Boosting",
+          "value": 88
+        },
+        {
+          "label": "Full flow",
+          "model": "XGBoost",
+          "value": 86.34
+        }
+      ],
+      "resultsNote": "The figures are **reported experimental test results** from the project’s model analysis report. The 3-packet Extra Trees test result was 10.80 percentage points above the full-flow XGBoost result. These experiments evaluated four model families and six early packet thresholds.\n\nThe project brief describes **legacy XGBoost JSON artifacts** in the archive. Deployment of the newer Extra Trees and Histogram Gradient Boosting Joblib models remains unverified. The FastAPI confidence-handling branch was incomplete. These figures do not establish independently verified production performance.",
+      "resultsUnit": "%",
+      "resultChart": "bar",
+      "challenges": [
+        {
+          "title": "Classification without payload access",
+          "description": "Identify applications that share encrypted connections using observable behaviors."
+        },
+        {
+          "title": "Early feature extraction",
+          "description": "Extract meaningful statistics from short packet sequences and balance early detection against classification performance."
+        },
+        {
+          "title": "Capture and inference integration",
+          "description": "Integrate Rust capture with Python inference and manage capture across Docker networking environments."
+        },
+        {
+          "title": "Traffic and enforcement",
+          "description": "Generate representative MCP and non-MCP traffic and connect classifications to proxy enforcement."
+        }
+      ],
+      "lessons": [
+        {
+          "title": "Networking and flow analysis",
+          "description": "TCP/IP, TLS, packet capture, and feature engineering for network flows."
+        },
+        {
+          "title": "Model development",
+          "description": "Multiclass classification, tree-based ensembles, model selection, and performance evaluation."
+        },
+        {
+          "title": "Systems integration",
+          "description": "Asynchronous Rust and Tokio, REST, container networking, and real-time security monitoring."
+        }
+      ]
+    },
+    {
+      "id": "5a3602ff-1f2e-4487-a8c6-1a9f8083fd49",
+      "createdAt": "2026-12-08T06:59:21.709Z",
+      "updatedAt": "2026-12-08T06:59:21.709Z",
+      "order": 1,
+      "visible": true,
+      "status": "published",
+      "title": "Vehicle Rental System",
+      "slug": "vehicle-rental-system",
+      "summary": "A full-stack Java-based vehicle rental management application that streamlines vehicle discovery, reservations, rental operations and invoice generation using Spring Boot, Spring Security and object-oriented design patterns.",
+      "cover": "content/media/published/80cf1989-d9d3-4fb6-ba50-48824bb682fc.png",
+      "category": "Full-Stack Development & Software Engineering",
+      "stack": [
+        "Java 21",
+        "HTML5",
+        "CSS3",
+        "Spring Boot 3.2.3",
+        "Spring MVC",
+        "Spring Security",
+        "Spring Data JPA",
+        "Thymeleaf",
+        "H2 Database",
+        "MySQL",
+        "Maven",
+        "Lombok",
+        "Spring Boot Actuator",
+        "Spring Boot Test"
+      ],
+      "problem": "Manual booking records, fragmented availability tracking and repetitive pricing calculations make vehicle reservations, inventory and rental records difficult to coordinate. A centralized system can keep these operations consistent.",
+      "solution": "An application centralizes registration, vehicle browsing, date-based availability, booking confirmation, optional add-ons, pickup and return, and invoicing. Controllers delegate to services, repositories handle persistence, and domain entities represent the core rental records.",
+      "contribution": "**Member 3 — Booking Domain**\n\nMy assigned responsibility was the vehicle booking module, focusing on reservation creation, booking details, cancellation workflows, date-based availability checks and booking confirmation.\n\nThe booking domain demonstrates the GRASP Controller principle through BookingController, which handles incoming user requests and delegates business operations to the service layer.\n\nThe module integrates vehicle selection, rental dates, optional add-ons, pricing calculations and Observer-based booking events.\n\n### Relevant components\n- BookingController\n- BookingService and BookingServiceImpl\n- BookingRepository\n- Booking entity\n- BookingObserver integration\n- Booking-related Thymeleaf templates",
+      "architecture": "Customers and administrators access Thymeleaf views through Spring Security. Spring MVC controllers delegate requests to business services, which use Spring Data JPA repositories for persistence.",
+      "displayTitle": "Vehicle Rental System",
+      "subtitle": "Full-Stack Rental and Booking Management Platform",
+      "projectStatus": "Implemented",
+      "featured": true,
+      "overview": "**Academic Team Project** · Four team members · **Object-Oriented Analysis and Design (OOAD), UE23CS352B**\n\nCustomers can browse vehicles, make date-based reservations, select optional rental add-ons, manage bookings and view rental history. Administrators manage vehicle inventory, users, bookings and rental operations.\n\nThe application uses a **layered Spring Boot MVC architecture** with Thymeleaf for server-side rendering, Spring Security for authentication and authorization, and Spring Data JPA for persistence. H2 supports local development, and MySQL is a production configuration option. Production deployment remains unverified.\n\nThe team used GRASP responsibility assignment and the Factory, Decorator and Observer patterns to separate concerns and keep the design modular.\n\n### Integration tests in the source\n\nThe project brief identifies **AuthFlowIntegrationTest.java** as covering registration followed by login with the same credentials and rendering the booking confirmation page for the booking owner. Those application tests were outside this portfolio verification.",
+      "architectureImage": "content/media/published/80cf1989-d9d3-4fb6-ba50-48824bb682fc.png",
+      "architectureComponents": [
+        {
+          "title": "Presentation Layer",
+          "description": "Thymeleaf templates cover authentication, vehicle listings, booking forms, rental history, invoices and administrative pages."
+        },
+        {
+          "title": "Controller Layer",
+          "description": "AuthController, HomeController, UserController, VehicleController, BookingController, RentalController and AdminController."
+        },
+        {
+          "title": "Business Logic Layer",
+          "description": "UserService, VehicleService, BookingService, PricingService and RentalService."
+        },
+        {
+          "title": "Persistence Layer",
+          "description": "UserRepository, VehicleRepository, BookingRepository and RentalRepository."
+        },
+        {
+          "title": "Domain Entities",
+          "description": "User, Vehicle, Booking and Rental."
+        },
+        {
+          "title": "Database Layer",
+          "description": "H2 supports local development. MySQL is available as a production configuration option."
+        },
+        {
+          "title": "Design Pattern Components",
+          "description": "UserFactory, VehicleDecorator and BookingObserver."
+        }
+      ],
+      "featureCards": [
+        {
+          "title": "User Authentication",
+          "description": "Customer registration and login use Spring Security, BCrypt password hashing and role-based authorization.",
+          "icon": "shield-check"
+        },
+        {
+          "title": "Vehicle Inventory Management",
+          "description": "Administrators manage vehicle records. Customers browse vehicles, filter options and view vehicle details.",
+          "icon": "car"
+        },
+        {
+          "title": "Vehicle Booking",
+          "description": "Customers choose a vehicle, rental dates and optional add-ons, then confirm a reservation.",
+          "icon": "calendar-check"
+        },
+        {
+          "title": "Availability Checking",
+          "description": "The booking service checks for overlapping reservation dates before accepting a booking.",
+          "icon": "calendar-days"
+        },
+        {
+          "title": "Rental Add-ons",
+          "description": "Offer GPS navigation, insurance and child seats for a rental charge. GPS is a rental add-on.",
+          "icon": "package-plus"
+        },
+        {
+          "title": "Dynamic Pricing",
+          "description": "A central pricing service calculates base charges, daily add-on costs, late fees and total rental amounts.",
+          "icon": "calculator"
+        },
+        {
+          "title": "Booking Management",
+          "description": "Customers can view details, confirmations and reservation history, and cancel bookings.",
+          "icon": "clipboard-list"
+        },
+        {
+          "title": "Event-Driven Booking Updates",
+          "description": "Booking observers update vehicle status and log simulated notification messages on creation and cancellation.",
+          "icon": "bell"
+        },
+        {
+          "title": "Rental Lifecycle Management",
+          "description": "Rental workflows cover creation, pickup, return and invoice generation through booking and rental states.",
+          "icon": "route"
+        },
+        {
+          "title": "Invoice Generation",
+          "description": "Rental invoices show base charges, add-on charges, late fees and total costs.",
+          "icon": "receipt"
+        },
+        {
+          "title": "Administrative Dashboard",
+          "description": "Centralize management of users, vehicles, bookings and rental operations.",
+          "icon": "layout-dashboard"
+        },
+        {
+          "title": "Database Persistence",
+          "description": "Spring Data JPA repositories persist users, vehicles, bookings and rentals.",
+          "icon": "database"
+        }
+      ],
+      "designPatterns": [
+        {
+          "title": "Factory Pattern",
+          "description": "**Creational · UserFactory**\n\nEncapsulates user object creation and separates construction from calling code."
+        },
+        {
+          "title": "Decorator Pattern",
+          "description": "**Structural · VehicleComponent, BaseVehicle, VehicleDecorator, GpsDecorator, InsuranceDecorator and ChildSeatDecorator**\n\nComposable decorators extend a vehicle’s description and daily price without changing the base class. PricingService calculates the final booking price separately."
+        },
+        {
+          "title": "Observer Pattern",
+          "description": "**Behavioral · BookingObserver, EmailNotificationObserver and AvailabilityUpdaterObserver**\n\nRegistered observers respond to booking creation and cancellation. The notification observer simulates delivery through console logging."
+        },
+        {
+          "title": "Dependency Injection",
+          "description": "**Framework-level design · Spring-managed services and constructor injection through RequiredArgsConstructor**\n\nSeparates dependency creation from business logic and supports modularity and testability."
+        }
+      ],
+      "designPrinciples": [
+        {
+          "title": "Information Expert",
+          "description": "**UserService / UserServiceImpl**\n\nAssigns user-related work to the service that manages user information."
+        },
+        {
+          "title": "Low Coupling",
+          "description": "**VehicleService**\n\nKeeps vehicle management independent of booking responsibilities."
+        },
+        {
+          "title": "Controller",
+          "description": "**BookingController**\n\nHandles booking requests and delegates business operations to BookingService."
+        },
+        {
+          "title": "Pure Fabrication",
+          "description": "**PricingService / PricingServiceImpl**\n\nCentralizes rental pricing in a dedicated service, keeping calculation logic out of controllers and domain entities."
+        }
+      ],
+      "workflow": [
+        "The customer registers or signs in.",
+        "The customer browses available vehicles.",
+        "The customer selects a vehicle.",
+        "The customer chooses rental start and end dates.",
+        "The customer selects optional add-ons.",
+        "The booking controller delegates the date availability check.",
+        "The pricing service calculates the rental amount.",
+        "The booking is created and confirmed.",
+        "Registered observers update vehicle status and log a simulated notification.",
+        "The administrator manages vehicle pickup and return.",
+        "The system generates an invoice.",
+        "The booking is marked completed and the vehicle becomes available again."
+      ],
+      "lifecycle": [
+        "INITIATED",
+        "CONFIRMED",
+        "ACTIVE",
+        "COMPLETED"
+      ],
+      "lifecycleCancellation": "CANCELLED",
+      "lifecycleNote": "The diagram summarizes the typical rental workflow. Strict enforcement of every possible transition has not been verified.",
+      "metrics": [
+        {
+          "label": "Core Domain Entities",
+          "value": "4",
+          "description": "User, Vehicle, Booking and Rental.",
+          "icon": "database",
+          "order": 0
+        },
+        {
+          "label": "GoF Design Patterns",
+          "value": "3",
+          "description": "Factory, Decorator and Observer.",
+          "icon": "boxes",
+          "order": 1
+        },
+        {
+          "label": "GRASP Principles",
+          "value": "4",
+          "description": "Information Expert, Low Coupling, Controller and Pure Fabrication.",
+          "icon": "network",
+          "order": 2
+        },
+        {
+          "label": "User Roles",
+          "value": "2",
+          "description": "Customer and Administrator.",
+          "icon": "users",
+          "order": 3
+        }
+      ],
+      "challenges": [
+        {
+          "title": "Booking Date Conflicts",
+          "description": "Check overlapping reservation dates to identify unavailable vehicles."
+        },
+        {
+          "title": "Separation of Concerns",
+          "description": "Separate HTTP handling, business logic, persistence and presentation."
+        },
+        {
+          "title": "Flexible Rental Add-ons",
+          "description": "Demonstrate composable vehicle add-ons through Decorator."
+        },
+        {
+          "title": "Event-Based Updates",
+          "description": "Separate booking operations from vehicle status updates and notification logging."
+        },
+        {
+          "title": "Rental State Management",
+          "description": "Coordinate booking, rental and vehicle states across pickup, return and invoicing."
+        },
+        {
+          "title": "Centralized Pricing",
+          "description": "Apply base charges, optional extras and late-return fees through one service."
+        },
+        {
+          "title": "Role-Based Access",
+          "description": "Separate administrative and customer operations."
+        }
+      ],
+      "lessons": [
+        {
+          "title": "Object-Oriented Design",
+          "description": "OOAD, GRASP responsibility assignment, GoF patterns and dependency injection."
+        },
+        {
+          "title": "Java and Web Architecture",
+          "description": "Java, Spring Boot, MVC, Spring Security authentication and authorization, and server-side rendering."
+        },
+        {
+          "title": "Database Persistence",
+          "description": "Spring Data JPA, ORM, relational relationships and repository-based persistence."
+        },
+        {
+          "title": "Workflow and Verification",
+          "description": "Business workflows and state management, integration testing, and Maven dependency management."
+        }
+      ]
+    },
+    {
+      "id": "67586070-c866-4b3a-b16d-c9323046c589",
+      "createdAt": "2026-12-11T04:49:45.579Z",
+      "updatedAt": "2026-12-11T04:49:45.579Z",
+      "order": 2,
+      "visible": true,
+      "status": "published",
+      "title": "Dynamic Content Stream with Kafka",
+      "slug": "dynamic-content-stream-with-kafka",
+      "summary": "A real-time, event-driven content streaming platform with dynamic Kafka topic creation, multithreaded publishing, admin-controlled approvals and dynamic consumer subscriptions through a centralized metadata registry.",
+      "cover": "content/media/published/90bfbdf5-c1ca-4a04-b0ef-94c316b492d8.png",
+      "category": "Distributed Systems / Backend Development",
+      "stack": [
+        "Python",
+        "Apache Kafka",
+        "SQL",
+        "kafka-python",
+        "Kafka Admin API",
+        "Kafka Consumer API",
+        "Python Threading",
+        "Message Queues",
+        "Web Dashboard"
+      ],
+      "problem": "Predefined Kafka topics and manual broker configuration make it difficult to handle new streams or deactivate existing ones at runtime.",
+      "solution": "Use a centralized SQL metadata registry and an approval workflow to coordinate topic requests, broker activation and consumer subscriptions. Separate Kafka message distribution from metadata and topic control.",
+      "architecture": "Solid cyan arrows show Kafka messages. Dashed purple arrows show topic control and metadata exchange.\n\n### Conceptual database design\n\nThis schema is derived from the supplied specification. The original source was unavailable for verification.\n\n| topics field | Purpose |\n| --- | --- |\n| topic_id | Primary key |\n| topic_name | Unique topic identifier |\n| description | Topic description |\n| status | Topic lifecycle status |\n| created_at | Creation timestamp |\n| updated_at | Last modification timestamp |\n\n| user_subscriptions field | Purpose |\n| --- | --- |\n| subscription_id | Primary key |\n| user_id | User identifier |\n| topic_id | Foreign key referencing topics.topic_id |\n| subscribed_at | Subscription timestamp |\n\nOne topic can have many subscriptions. Each subscription points to one topic.",
+      "subtitle": "Real-Time Event-Driven Content Streaming Platform",
+      "projectStatus": "Completed",
+      "cardHighlights": [
+        "Runtime topic creation",
+        "Admin-controlled approvals",
+        "Dynamic consumer subscriptions"
+      ],
+      "technicalConcepts": [
+        "Distributed Systems",
+        "Event-Driven Architecture",
+        "Producer-Consumer Design Pattern",
+        "Publish-Subscribe Architecture",
+        "Multithreading and Concurrency",
+        "Thread-Safe Message Queues",
+        "Kafka Topic Management",
+        "Relational Database Design",
+        "Dynamic Subscription Management",
+        "Real-Time Data Processing",
+        "Separation of Control Plane and Data Plane"
+      ],
+      "outcomes": [
+        "Manage topics at runtime without manually reconfiguring the broker.",
+        "Centralize approval and subscription management.",
+        "Separate ingestion, topic monitoring and publishing responsibilities.",
+        "Discover available content streams dynamically.",
+        "Build practical understanding of distributed messaging and concurrent programming."
+      ],
+      "overview": "**Academic Project**\n\nDynamic Content Stream with Kafka coordinates runtime topic requests, approvals, activation and subscriptions across four nodes: a multithreaded producer, the Kafka broker, independent consumers and a centralized admin and database node.\n\nThe input listener, topic watcher and publisher separate data ingestion, topic control and message publishing. The watcher uses the Kafka Admin API to create approved topics. Automatic topic creation is disabled.\n\nConsumers read active topics from the metadata registry and update their subscriptions using the Kafka Consumer API. A web dashboard displays topic approvals, available streams and user-topic mappings.",
+      "architectureImage": "content/media/published/542577ad-a1b2-4ee9-b774-9cbbc18fdece.png",
+      "architectureComponents": [
+        {
+          "title": "Node 1 — Multithreaded Producer",
+          "description": "The input listener puts incoming data on the internal queue. The publisher sends queued messages to active topics. The topic watcher finds approved topics in the database, creates them via the Kafka Admin API and marks them active."
+        },
+        {
+          "title": "Node 2 — Apache Kafka Broker",
+          "description": "The broker hosts runtime-created topics and distributes messages to consumers. Automatic topic creation is disabled with auto.create.topics.enable = false."
+        },
+        {
+          "title": "Node 3 — Dynamic Consumers",
+          "description": "Independent consumers retrieve active topics from the database, subscribe or unsubscribe dynamically and consume messages in real time."
+        },
+        {
+          "title": "Node 4 — Admin and Database",
+          "description": "The dashboard supports topic requests, pending review, approval and rejection. The registry stores topic metadata and user-topic subscription mappings."
+        }
+      ],
+      "featureCards": [
+        {
+          "title": "Dynamic Kafka Topic Creation",
+          "description": "Create approved topics at runtime using the Kafka Admin API.",
+          "icon": "package-plus"
+        },
+        {
+          "title": "Multithreaded Producer",
+          "description": "Coordinate publisher, input listener and topic watcher threads.",
+          "icon": "network"
+        },
+        {
+          "title": "Admin Approval Workflow",
+          "description": "Approve or reject new topic requests before activation.",
+          "icon": "clipboard-list"
+        },
+        {
+          "title": "Real-Time Message Streaming",
+          "description": "Publish and consume messages through active Kafka topics.",
+          "icon": "activity"
+        },
+        {
+          "title": "Dynamic Consumer Subscriptions",
+          "description": "Subscribe and unsubscribe from active streams at runtime.",
+          "icon": "users"
+        },
+        {
+          "title": "Centralized Metadata Registry",
+          "description": "Maintain topic records and user subscriptions in a relational database.",
+          "icon": "database"
+        },
+        {
+          "title": "Web-Based Monitoring Dashboard",
+          "description": "Display topic statuses and user-topic subscription mappings.",
+          "icon": "layout-dashboard"
+        },
+        {
+          "title": "Controlled Topic Lifecycle",
+          "description": "Track pending, approved, active, rejected and deactivated states.",
+          "icon": "route"
+        },
+        {
+          "title": "Explicit Topic Creation",
+          "description": "Disable automatic creation to keep topic activation under administrative control.",
+          "icon": "shield-check"
+        }
+      ],
+      "workflowTitle": "Project workflow",
+      "workflow": [
+        "Submit a topic creation request.",
+        "Store the request with pending status.",
+        "The administrator approves or rejects the request.",
+        "The topic watcher detects an approved request.",
+        "The Kafka Admin API creates the topic in the broker.",
+        "The registry marks the topic active.",
+        "Consumers discover the active topic.",
+        "Users subscribe dynamically.",
+        "The input listener places incoming data on the internal queue.",
+        "The publisher sends queued messages to Kafka.",
+        "Subscribed consumers receive the messages in real time."
+      ],
+      "lifecycleTitle": "Topic lifecycle",
+      "lifecycle": [
+        "Pending",
+        "Approved",
+        "Active",
+        "Deactivated"
+      ],
+      "lifecycleNote": "**Rejection path**\n\nPending → Rejected\n\nDeactivation is a registry state. Physical removal of broker topics remains unverified."
+    },
+    {
+      "id": "e77dd5cc-3250-4c4c-9bd4-801a253b9c5f",
+      "createdAt": "2026-12-11T07:05:49.962Z",
+      "updatedAt": "2026-12-11T07:05:49.962Z",
+      "order": 3,
+      "visible": true,
+      "status": "published",
+      "title": "NexusBot",
+      "slug": "nexusbot",
+      "summary": "Ask questions about uploaded PDFs through retrieval-augmented generation, semantic vector search and streamed answers. A separate Groq mode handles general AI conversations.",
+      "cover": "content/media/published/cbee7f17-d156-4bbd-9acd-a2867b38c27d.png",
+      "category": "Generative AI / Full-Stack Development",
+      "stack": [
+        "Next.js 15.5.9",
+        "React",
+        "JavaScript",
+        "Google Gemini",
+        "Groq",
+        "PostgreSQL",
+        "JSX",
+        "AI SDK React",
+        "Next.js App Router",
+        "Node.js runtime",
+        "Vercel AI SDK 5",
+        "Server Actions",
+        "Route Handlers",
+        "pdf-parse",
+        "GPT-OSS-120B",
+        "Retrieval-Augmented Generation",
+        "Vector Embeddings",
+        "Semantic Search",
+        "LLM Tool Calling",
+        "Neon",
+        "pgvector",
+        "Clerk",
+        "Role-Based Authorization"
+      ],
+      "problem": "Pretrained language models may lack the private or domain-specific context needed for document questions. An application also has to handle restricted uploads, provider quotas and streaming failures.",
+      "solution": "Retrieve relevant passages before generating a document answer. Keep document ingestion behind an administrator role, separate general chat from document retrieval, and detect eligible generation failures before committing streamed HTTP headers.",
+      "architecture": "The diagram distinguishes document ingestion, document Q&A, independent General Questions and the generation fallback path. It is an architecture illustration based on the report.",
+      "subtitle": "AI-Powered Document Intelligence & Conversational Assistant",
+      "projectStatus": "Completed — Core Functionality",
+      "cardHighlights": [
+        "Document Intelligence with RAG",
+        "Semantic Vector Search",
+        "Multi-Provider AI Fallback"
+      ],
+      "technicalConcepts": [
+        "Retrieval-Augmented Generation",
+        "Large Language Model Integration",
+        "Vector Databases",
+        "Semantic Search",
+        "Text Embeddings",
+        "Document Processing",
+        "Prompt Engineering",
+        "LLM Tool Calling",
+        "Multi-Step AI Execution",
+        "Provider Failover",
+        "Streaming HTTP Responses",
+        "API Integration",
+        "Authentication and Authorization",
+        "Role-Based Access Control",
+        "Full-Stack Development",
+        "Database Integration",
+        "Error Handling",
+        "Batch Processing"
+      ],
+      "outcomes": [
+        "Developed an end-to-end document question-answering pipeline.",
+        "Integrated semantic retrieval using PostgreSQL and pgvector.",
+        "Implemented separate document and general conversation modes.",
+        "Improved generation resilience with pre-header fallback.",
+        "Established administrator-controlled document ingestion.",
+        "Migrated the application from TypeScript to JavaScript.",
+        "Verified core ingestion, retrieval, generation and streaming in the project report."
+      ],
+      "models": [
+        {
+          "title": "Gemini",
+          "description": "**gemini-3.6-flash** · Primary document-based answer generation in the report.",
+          "icon": "activity"
+        },
+        {
+          "title": "Gemini Embedding",
+          "description": "**gemini-embedding-001** · 3072-dimensional document and query embeddings.",
+          "icon": "layers"
+        },
+        {
+          "title": "Groq",
+          "description": "**openai/gpt-oss-120b** · General Questions and alternative RAG generation.",
+          "icon": "network"
+        }
+      ],
+      "databaseDesign": "Neon PostgreSQL uses pgvector to store text chunks and numerical embeddings together. Similarity search retrieves context for the language model, which generates the answer.\n\n| documents field | Type |\n| --- | --- |\n| id | serial |\n| content | text |\n| embedding | vector(3072) |",
+      "historicalVerification": "**Historical results from the project report.** The NexusBot application was outside the scope of this portfolio verification.\n\n- Clerk authentication and administrator authorization\n- Neon connectivity, pgvector, 3072-dimensional embeddings and batch processing\n- PDF parsing and indexing, including examples that produced **30 and 45 chunks**\n- Similarity retrieval, searchKnowledgeBase and AI SDK multi-step continuation\n- Pre-header Gemini-to-Groq fallback, safe HTTP 503 handling and Groq General Questions\n- Production build completion",
+      "tradeoffs": "- Gemini free-tier quotas can limit ingestion and generation.\n- Generation fallback still relies on Gemini embeddings for document retrieval.\n- Fallback cannot replace a response once HTTP streaming headers are committed.\n- Cerebras was an experimental candidate. The tested model returned **model_not_found**.\n- The report does not give exact chunk-size or overlap settings.\n- Model identifiers describe the recorded configuration. Current provider availability remains unverified.",
+      "featured": true,
+      "overview": "**Academic project in artificial intelligence, large language models and document intelligence.**\n\nNexusBot uses Next.js, React and JavaScript to answer questions about indexed PDFs. It extracts and chunks the document text, generates 3072-dimensional Gemini embeddings, and stores the chunk/vector pairs in Neon PostgreSQL with pgvector. At question time, the model calls a retrieval tool and uses the relevant chunks as answer context.\n\nGeneral Questions uses a separate Groq route that skips PDF retrieval. Clerk authenticates users and restricts document ingestion to administrators. Document answers use the AI SDK UI message stream, with a Gemini-to-Groq fallback for eligible failures before the response is committed.",
+      "architectureImage": "content/media/published/c85292e1-f913-4e19-8d73-2c11244d7240.png",
+      "architectureComponents": [
+        {
+          "title": "A · PDF ingestion",
+          "description": "Admin user → Clerk authentication and authorization → PDF upload → server action → pdf-parse text extraction → chunking → Gemini embeddings → Neon PostgreSQL and pgvector → indexed document."
+        },
+        {
+          "title": "B · Document question answering",
+          "description": "User question → /api/chat → AI SDK streamText → searchKnowledgeBase → query embedding → searchDocuments → pgvector similarity search → relevant document chunks → answer model → streamed response."
+        },
+        {
+          "title": "C · General Questions",
+          "description": "User question → /api/general-chat → Groq openai/gpt-oss-120b → streamed response. This mode skips document retrieval."
+        },
+        {
+          "title": "D · Provider resilience",
+          "description": "Probe Gemini through multi-step execution until text arrives or the stream finishes. Before headers are committed, eligible errors can trigger Groq. If providers are exhausted, return a safe HTTP 503."
+        }
+      ],
+      "featureCards": [
+        {
+          "title": "Intelligent PDF Question Answering",
+          "description": "Ask natural-language questions about indexed PDFs using retrieval-augmented generation.",
+          "icon": "clipboard-list"
+        },
+        {
+          "title": "Semantic Vector Search",
+          "description": "Retrieve passages based on similarity between question and document embeddings.",
+          "icon": "database"
+        },
+        {
+          "title": "3072-Dimensional Embeddings",
+          "description": "Embed document chunks and questions in the same Gemini vector space.",
+          "icon": "layers"
+        },
+        {
+          "title": "Dual AI Conversation Modes",
+          "description": "Use document Q&A or a separate Groq general chat without PDF retrieval.",
+          "icon": "route"
+        },
+        {
+          "title": "Multi-Provider AI Fallback",
+          "description": "Attempt Groq when eligible Gemini generation failures are detected before HTTP headers are committed.",
+          "icon": "network"
+        },
+        {
+          "title": "Real-Time Streaming",
+          "description": "Send answer text incrementally using the AI SDK UI message stream.",
+          "icon": "activity"
+        },
+        {
+          "title": "Secure Authentication",
+          "description": "Use Clerk authentication and an administrator role check for document uploads.",
+          "icon": "shield-check"
+        },
+        {
+          "title": "PDF Ingestion Pipeline",
+          "description": "Select or drop a PDF and process it through text extraction, chunking, embeddings and vector storage.",
+          "icon": "package-plus"
+        },
+        {
+          "title": "Batch Embedding Processing",
+          "description": "Process up to 100 inputs per batch while retaining the mapping from each chunk to its vector.",
+          "icon": "boxes"
+        },
+        {
+          "title": "Multi-Step Tool Execution",
+          "description": "Let the model call searchKnowledgeBase and continue generating an answer using the retrieved chunks.",
+          "icon": "route"
+        },
+        {
+          "title": "Graceful Error Handling",
+          "description": "Return a user-safe HTTP 503 when all configured generation providers fail.",
+          "icon": "shield-check"
+        }
+      ],
+      "workflowTitle": "RAG workflow",
+      "workflow": [
+        "An authorized administrator uploads a PDF.",
+        "Extract its text and split it into chunks.",
+        "Generate ordered batches of 3072-dimensional Gemini embeddings.",
+        "Store text and vectors together in Neon PostgreSQL.",
+        "Embed the user's question through the knowledge-base tool.",
+        "Retrieve semantically similar passages via pgvector.",
+        "Pass retrieved context to the answer model and stream the response."
+      ],
+      "metrics": [
+        {
+          "label": "Embedding dimensions",
+          "value": "3072",
+          "icon": "database",
+          "order": 0
+        },
+        {
+          "label": "AI conversation modes",
+          "value": "2",
+          "icon": "route",
+          "order": 1
+        },
+        {
+          "label": "Maximum inputs per embedding batch",
+          "value": "100",
+          "icon": "layers",
+          "order": 2
+        },
+        {
+          "label": "Largest tested embedding input collection",
+          "value": "250",
+          "icon": "calculator",
+          "order": 3
+        },
+        {
+          "label": "Configured maximum AI SDK execution steps",
+          "value": "5",
+          "icon": "activity",
+          "order": 4
+        }
+      ],
+      "challenges": [
+        {
+          "title": "AI Streaming Fallback",
+          "description": "**Problem:** An early event could be followed by a Gemini failure during a later tool step, after HTTP headers had committed.\n\n**Solution:** Probe the multi-step stream until a text delta or finish event. Try Groq on eligible failures before commitment.\n\n**Reported outcome:** Gemini-to-Groq fallback preserved retrieval and tool calling. The provider cannot change after headers are committed."
+        },
+        {
+          "title": "Embedding API Batch Limits",
+          "description": "**Problem:** The report records a maximum of 100 embedding inputs per batch.\n\n**Solution:** Process batches sequentially and preserve chunk/vector order.\n\n**Reported outcome:** Tests covered 1, 100, 101, 200 and 250 inputs. Provider quotas still apply."
+        },
+        {
+          "title": "AI SDK Multi-Step Execution",
+          "description": "**Problem:** The legacy maxSteps option did not work correctly with AI SDK 5.\n\n**Solution:** Configure **stopWhen: stepCountIs(5)**.\n\n**Reported outcome:** The model continued from retrieval to answer generation."
+        },
+        {
+          "title": "TypeScript to JavaScript Migration",
+          "description": "**Solution:** Convert source, JSX, configuration and path aliases to JavaScript-based equivalents.\n\n**Reported outcome:** No .ts/.tsx files remained, and production builds passed."
+        },
+        {
+          "title": "Secure Document Ingestion",
+          "description": "**Problem:** Document uploads needed an authorization boundary.\n\n**Solution:** Authenticate with Clerk and enforce the administrator role through session metadata.\n\n**Reported outcome:** Authentication and upload authorization were verified separately."
+        }
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "id": "158ccbb6-8dfc-42e7-8811-699ee3767dc4",
+      "createdAt": "2026-12-11T05:19:47.520Z",
+      "updatedAt": "2026-12-11T05:19:47.520Z",
+      "order": 0,
+      "visible": true,
+      "status": "published",
+      "title": "HPE India R&D Career Preview Program",
+      "organization": "Hewlett Packard Enterprise (HPE)",
+      "category": "Industry Programs",
+      "certificateType": "Certificate of Appreciation",
+      "issueLabel": "February 2026 – July 2026",
+      "file": "content/media/published/30b4af1e-dbb6-4ac3-a4fd-2cbe6cd52998.pdf",
+      "thumbnail": "content/media/published/5b4e331e-9f5c-4f1a-8b48-6e9d4a139589.webp",
+      "issuerLogo": "content/media/published/ccc83024-def3-419e-99aa-3a1dd1c9bb50.webp",
+      "documentName": "hpe-career-preview-2026.pdf",
+      "description": "Participated in the HPE India R&D Career Preview Program focused on industry readiness and successfully completed the assigned project deliverable.",
+      "skills": [
+        "Industry Readiness",
+        "Project Development"
+      ],
+      "featured": true,
+      "accent": "green"
+    },
+    {
+      "id": "19d2c255-383f-467d-8ba5-4e6149d32e47",
+      "createdAt": "2026-12-11T05:19:47.548Z",
+      "updatedAt": "2026-12-11T05:19:47.548Z",
+      "order": 1,
+      "visible": true,
+      "status": "published",
+      "title": "Prof. C. N. R. Rao Merit Scholarship",
+      "subtitle": "Third Semester — Academic Excellence",
+      "organization": "PES University",
+      "category": "Academic Achievements",
+      "certificateType": "Award Certificate",
+      "issueLabel": "January 2025",
+      "file": "content/media/published/a4376262-fee8-4e53-8cb5-eab693d61ef7.pdf",
+      "thumbnail": "content/media/published/0fbd0e13-b97e-4720-9c15-2d90b16bd2b9.webp",
+      "issuerLogo": "content/media/published/232e6183-30ea-4147-aedb-8765fc9cf424.webp",
+      "documentName": "pes-merit-scholarship-semester-3.pdf",
+      "description": "Awarded the Prof. C. N. R. Rao Merit Scholarship in recognition of outstanding academic performance, ranking among the top 25% of students by SGPA in the department during the third semester.",
+      "sgpa": "9.17",
+      "semester": "3",
+      "recognition": "Top 25% in the Department",
+      "department": "B.Tech Computer Science and Engineering",
+      "featured": true,
+      "accent": "gold"
+    },
+    {
+      "id": "49da5383-8e6f-4580-8967-a9e2525a7de5",
+      "createdAt": "2026-12-11T05:19:47.560Z",
+      "updatedAt": "2026-12-11T05:19:47.560Z",
+      "order": 2,
+      "visible": true,
+      "status": "published",
+      "title": "Prof. C. N. R. Rao Merit Scholarship",
+      "subtitle": "Second Semester — Academic Excellence",
+      "organization": "PES University",
+      "category": "Academic Achievements",
+      "certificateType": "Award Certificate",
+      "issueLabel": "July 2024",
+      "file": "content/media/published/52924f1b-6f00-49fd-8821-d1c4d000d702.pdf",
+      "thumbnail": "content/media/published/88ef0017-ed37-4078-9621-334246f46b31.webp",
+      "issuerLogo": "content/media/published/a715996e-d8a4-4f10-87de-8faaebee4f36.webp",
+      "documentName": "pes-merit-scholarship-semester-2.pdf",
+      "description": "Received the Prof. C. N. R. Rao Merit Scholarship for academic excellence, achieving an SGPA of 9.14 and ranking among the top 25% of students by SGPA in the department during the second semester.",
+      "sgpa": "9.14",
+      "semester": "2",
+      "recognition": "Top 25% in the Department",
+      "department": "B.Tech Computer Science and Engineering",
+      "featured": true,
+      "accent": "gold"
+    },
+    {
+      "id": "b684248a-7fb7-42a8-9852-694f7119cd52",
+      "createdAt": "2026-12-11T05:19:47.569Z",
+      "updatedAt": "2026-12-11T05:19:47.569Z",
+      "order": 3,
+      "visible": true,
+      "status": "published",
+      "title": "Web Development Internship",
+      "subtitle": "Web Development Mentorship Program",
+      "organization": "Btech Walleh in association with Teachnook",
+      "category": "Internships & Training",
+      "certificateType": "Certificate of Internship Completion",
+      "startDate": "2024-08-01",
+      "endDate": "2024-09-30",
+      "duration": "2 months",
+      "credentialId": "TNK24WD-08022",
+      "file": "content/media/published/11ba0e8e-6c43-4612-ad4e-17df4cb59548.pdf",
+      "thumbnail": "content/media/published/2b5b052e-433e-4db1-8c9e-b02f2e56c06a.webp",
+      "issuerLogo": "content/media/published/4d1dc572-042f-497a-84fa-e506803603ee.webp",
+      "documentName": "teachnook-web-development-internship.pdf",
+      "description": "Successfully completed a two-month online Web Development Internship and Mentorship Program conducted by Btech Walleh in association with Teachnook.",
+      "skills": [
+        "Web Development"
+      ],
+      "featured": true,
+      "accent": "orange"
+    },
+    {
+      "id": "d1a768de-452a-4c96-9a78-65a243867120",
+      "createdAt": "2026-12-11T05:19:47.580Z",
+      "updatedAt": "2026-12-11T05:19:47.580Z",
+      "order": 4,
+      "visible": true,
+      "status": "published",
+      "title": "Python (Basic)",
+      "organization": "HackerRank",
+      "category": "Technical Certifications",
+      "certificateType": "Certificate of Accomplishment",
+      "issueDate": "2025-04-24",
+      "credentialId": "B467D1A1B195",
+      "file": "content/media/published/c6ca205e-fe59-4dcd-a4d9-0a0f3df6effd.pdf",
+      "thumbnail": "content/media/published/77ae598c-42db-4d1e-9f76-e0b5b076c2d1.webp",
+      "issuerLogo": "content/media/published/990b3d41-c465-479f-a02c-3100693ef78b.webp",
+      "documentName": "hackerrank-python-basic.pdf",
+      "description": "Successfully passed the HackerRank Python Basic skill certification test, demonstrating foundational Python programming knowledge.",
+      "skills": [
+        "Python",
+        "Programming Fundamentals"
+      ],
+      "technology": "Python",
+      "accent": "python"
+    },
+    {
+      "id": "06331a31-f8e9-47e5-b643-8fbd495bc28f",
+      "createdAt": "2026-12-11T05:19:47.588Z",
+      "updatedAt": "2026-12-11T05:19:47.588Z",
+      "order": 5,
+      "visible": true,
+      "status": "published",
+      "title": "JavaScript (Basic)",
+      "organization": "HackerRank",
+      "category": "Technical Certifications",
+      "certificateType": "Certificate of Accomplishment",
+      "issueDate": "2025-04-24",
+      "credentialId": "17A8D46370A2",
+      "file": "content/media/published/1c8a4979-e5f5-4374-9b46-8be4312c5868.pdf",
+      "thumbnail": "content/media/published/90e3c8c1-0717-417f-b28e-938f5d1851c4.webp",
+      "issuerLogo": "content/media/published/73c3182d-1d32-4f67-8a66-ba0d248f991b.webp",
+      "documentName": "hackerrank-javascript-basic.pdf",
+      "description": "Successfully passed the HackerRank JavaScript Basic skill certification test, demonstrating foundational JavaScript programming knowledge.",
+      "skills": [
+        "JavaScript",
+        "Programming Fundamentals"
+      ],
+      "technology": "JavaScript",
+      "accent": "javascript"
+    }
+  ]
+}
