@@ -20,9 +20,7 @@ it("links to a project and omits unavailable actions", () => {
     </MemoryRouter>,
   );
   expect(
-    screen
-      .getByRole("link", { name: "View Project Details" })
-      .getAttribute("href"),
+    screen.getByRole("link", { name: "Accessible app" }).getAttribute("href"),
   ).toBe("/projects/accessible-app");
   expect(screen.queryByText("Live demo")).toBeNull();
 });

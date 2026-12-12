@@ -43,6 +43,10 @@ export async function generate({ development = false } = {}) {
   }
   await writeFile(".generated/portfolio.json", JSON.stringify(content));
   await copyFile("public/favicon.svg", ".generated/public/favicon.svg");
+  await copyFile(
+    new URL("../public/portfolio-theme.js", import.meta.url),
+    ".generated/public/portfolio-theme.js",
+  );
   await cp(
     new URL("../public/skill-logos/", import.meta.url),
     ".generated/public/skill-logos",

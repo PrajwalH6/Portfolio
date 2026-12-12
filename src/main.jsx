@@ -5,6 +5,8 @@ import { Portfolio } from "./portfolio.jsx";
 import content from "#portfolio-content";
 import { useLocalContent } from "./local-content.js";
 import "./style.css";
+import "./bento.css";
+import "./interaction.css";
 const Admin = lazy(() => import("./admin.jsx"));
 function LocalPortfolio() {
   const { content, error } = useLocalContent();

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import X from "lucide-react/dist/esm/icons/x.js";
+import Arrow from "lucide-react/dist/esm/icons/arrow-up-right.js";
 import { TechnologyIcon } from "./project-technology.jsx";
 
 const groups = [
@@ -33,81 +34,107 @@ function safeDownloadName(name) {
     : "certificate.pdf";
 }
 
-export function CertificateCard({ row }) {
+export function CertificateCard({ row, compact = false }) {
   const dialog = useRef(null),
     opener = useRef(null);
   const [zoom, setZoom] = useState(100);
   const [wide, setWide] = useState(false);
   const date = dates(row);
+  const hasMedia = Boolean(row.file || row.thumbnail);
+  const open = () => {
+    setZoom(100);
+    setWide(false);
+    dialog.current.showModal();
+  };
+  const details = (
+    <div className="certificate-body">
+      <div className="certificate-issuer">
+        {row.issuerLogo && (
+          <img
+            src={row.issuerLogo}
+            alt=""
+            loading="lazy"
+            width="48"
+            height="32"
+          />
+        )}
+        {row.organization && <span>{row.organization}</span>}
+        {row.technology && <TechnologyIcon name={row.technology} />}
+      </div>
+      {row.category && <p className="certificate-category">{row.category}</p>}
+      {!compact && <h3>{row.title}</h3>}
+      {row.subtitle && <p className="certificate-subtitle">{row.subtitle}</p>}
+      {(row.certificateType || date) && (
+        <p className="small">
+          {[row.certificateType, date].filter(Boolean).join(" · ")}
+        </p>
+      )}
+      {row.sgpa && (
+        <p className="certificate-sgpa">
+          <strong>{row.sgpa} SGPA</strong>
+          {row.recognition && <span>{row.recognition}</span>}
+        </p>
+      )}
+      {!row.sgpa && row.recognition && <p>{row.recognition}</p>}
+      {row.department && <p className="small">{row.department}</p>}
+      {!compact && row.description && <p>{row.description}</p>}
+      {row.skills?.length > 0 && (
+        <ul className="tags">
+          {row.skills.map((skill, i) => (
+            <li key={skill + i}>{skill}</li>
+          ))}
+        </ul>
+      )}
+      {!compact && hasMedia && (
+        <button
+          ref={opener}
+          className="button ghost"
+          type="button"
+          onClick={open}
+        >
+          View Certificate
+        </button>
+      )}
+      {row.verification && <a href={row.verification}>Verify credential</a>}
+    </div>
+  );
+  const reason = row.recognition
+    ? [row.subtitle, row.recognition].filter(Boolean).join(" · ")
+    : row.description || row.subtitle;
   return (
     <article
-      className="card certificate-card"
+      className={compact ? "certificate-summary-row" : "card certificate-card"}
       data-issuer-accent={row.accent}
       data-featured={row.featured || undefined}
     >
-      {row.thumbnail && (
-        <img
-          className="certificate-thumb"
-          src={row.thumbnail}
-          alt={row.title + " preview"}
-          loading="lazy"
-        />
-      )}
-      <div className="certificate-body">
-        <div className="certificate-issuer">
-          {row.issuerLogo && (
+      {compact ? (
+        <button
+          ref={opener}
+          className="summary-link"
+          type="button"
+          aria-haspopup="dialog"
+          onClick={open}
+        >
+          <span>
+            <strong>{row.title}</strong>
+            {reason && <span className="certificate-reason">{reason}</span>}
+          </span>
+          <Arrow size={21} aria-hidden="true" />
+        </button>
+      ) : (
+        <>
+          {row.thumbnail && (
             <img
-              src={row.issuerLogo}
-              alt=""
+              className="certificate-thumb"
+              src={row.thumbnail}
+              alt={row.title + " preview"}
               loading="lazy"
-              width="48"
-              height="32"
             />
           )}
-          {row.organization && <span>{row.organization}</span>}
-          {row.technology && <TechnologyIcon name={row.technology} />}
-        </div>
-        {row.category && <p className="certificate-category">{row.category}</p>}
-        <h3>{row.title}</h3>
-        {row.subtitle && <p className="certificate-subtitle">{row.subtitle}</p>}
-        {(row.certificateType || date) && (
-          <p className="small">
-            {[row.certificateType, date].filter(Boolean).join(" · ")}
-          </p>
-        )}
-        {row.sgpa && (
-          <p className="certificate-sgpa">
-            <strong>{row.sgpa} SGPA</strong>
-            {row.recognition && <span>{row.recognition}</span>}
-          </p>
-        )}
-        {!row.sgpa && row.recognition && <p>{row.recognition}</p>}
-        {row.department && <p className="small">{row.department}</p>}
-        {row.description && <p>{row.description}</p>}
-        {row.skills?.length > 0 && (
-          <ul className="tags">
-            {row.skills.map((skill, i) => (
-              <li key={skill + i}>{skill}</li>
-            ))}
-          </ul>
-        )}
-        {(row.file || row.thumbnail) && (
-          <button
-            ref={opener}
-            className="button ghost"
-            type="button"
-            onClick={() => {
-              setZoom(100);
-              setWide(false);
-              dialog.current.showModal();
-            }}
-          >
-            View Certificate
-          </button>
-        )}
-        {row.verification && <a href={row.verification}>Verify credential</a>}
-      </div>
-      {(row.file || row.thumbnail) && (
+          {details}
+        </>
+      )}
+      {(compact || hasMedia) && (
         <dialog
           ref={dialog}
           className="certificate-viewer"
@@ -171,14 +198,16 @@ export function CertificateCard({ row }) {
                 <span role="status">{zoom}%</span>
               </>
             )}
-            <button
-              className="button ghost"
-              type="button"
-              aria-pressed={wide}
-              onClick={() => setWide(!wide)}
-            >
-              {wide ? "Exit fullscreen" : "Fullscreen preview"}
-            </button>
+            {hasMedia && (
+              <button
+                className="button ghost"
+                type="button"
+                aria-pressed={wide}
+                onClick={() => setWide(!wide)}
+              >
+                {wide ? "Exit fullscreen" : "Fullscreen preview"}
+              </button>
+            )}
             {row.file && (
               <a
                 className="button ghost"
@@ -190,6 +219,9 @@ export function CertificateCard({ row }) {
             )}
           </div>
           <div className="certificate-preview">
+            {compact && row.description && (
+              <p className="certificate-description">{row.description}</p>
+            )}
             {row.thumbnail ? (
               <img
                 src={row.thumbnail}
@@ -201,13 +233,14 @@ export function CertificateCard({ row }) {
               <a href={row.file} target="_blank" rel="noreferrer">
                 Open PDF preview
               </a>
-            ) : (
+            ) : row.file ? (
               <img
                 src={row.file}
                 alt={row.title + " certificate"}
                 loading="lazy"
               />
-            )}
+            ) : null}
+            {compact && details}
           </div>
         </dialog>
       )}
@@ -215,8 +248,17 @@ export function CertificateCard({ row }) {
   );
 }
 
-export function Certificates({ rows, achievementCount = 0 }) {
+export function Certificates({ rows, achievementCount = 0, compact = false }) {
   const [active, setActive] = useState("");
+  if (compact) {
+    return (
+      <div className="summary-list">
+        {rows.map((row) => (
+          <CertificateCard row={row} key={row.id} compact />
+        ))}
+      </div>
+    );
+  }
   const categories = [
     ...new Set([
       ...groups.map(([category]) => category),

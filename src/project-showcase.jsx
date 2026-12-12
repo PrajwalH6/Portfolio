@@ -13,6 +13,7 @@ import Code from "lucide-react/dist/esm/icons/code-xml.js";
 import Network from "lucide-react/dist/esm/icons/network.js";
 import Zoom from "lucide-react/dist/esm/icons/zoom-in.js";
 import { projectTechnology, TechnologyChips } from "./project-technology.jsx";
+import { ArchitectureExplorer } from "./architecture-explorer.jsx";
 
 import Database from "lucide-react/dist/esm/icons/database.js";
 import Boxes from "lucide-react/dist/esm/icons/boxes.js";
@@ -122,19 +123,40 @@ function Metrics({ items, compact = false }) {
   );
 }
 export function ProjectCard({ project, preview }) {
+  if (!preview) {
+    return (
+      <article className="project-card project-summary">
+        <Link
+          className="summary-link"
+          aria-label={name(project)}
+          to={"/projects/" + project.slug}
+        >
+          <div>
+            <h3>{name(project)}</h3>
+            {project.summary && <p>{project.summary}</p>}
+          </div>
+          <Arrow size={21} aria-hidden="true" />
+        </Link>
+      </article>
+    );
+  }
+  const cover = project.cover;
   const highlights = project.cardHighlights?.length
     ? project.cardHighlights
     : project.featureCards?.map(({ title }) => title);
   return (
     <article className="project-card card showcase-card">
-      {project.cover && (
+      {cover && (
         <div className="project-cover">
           <img
-            src={project.cover}
+            src={cover}
             alt={
-              project.architectureImage === project.cover
+              project.architectureImage === cover
                 ? name(project) + " system architecture diagram"
-                : name(project) + " cover"
+                : cover === project.screenshots?.[0]
+                  ? project.screenshotCaptions?.[0] ||
+                    name(project) + " screenshot"
+                  : name(project) + " cover"
             }
             loading="lazy"
           />
@@ -169,14 +191,6 @@ export function ProjectCard({ project, preview }) {
         )}
         {project.metrics?.length > 0 && (
           <Metrics items={project.metrics} compact />
-        )}
-        {!preview && (
-          <div className="actions showcase-actions">
-            <Link className="button" to={"/projects/" + project.slug}>
-              View Project Details <Arrow size={16} />
-            </Link>
-            {(project.github || project.live) && <Links project={project} />}
-          </div>
         )}
       </div>
     </article>
@@ -635,6 +649,9 @@ export function ProjectPage({ project, projects = [], preview = false }) {
             />
           )}
           <ProjectText value={project.architecture} />
+          {!preview && project.architectureComponents?.length > 1 && (
+            <ArchitectureExplorer key={project.id} project={project} />
+          )}
           {project.architectureComponents?.length > 0 && (
             <DetailCards rows={project.architectureComponents} />
           )}
@@ -835,6 +852,9 @@ export function ProjectPage({ project, projects = [], preview = false }) {
     );
   }
   const Root = preview ? "div" : "main";
+  const heroImage = preview
+    ? project.cover !== architecture && project.cover
+    : project.screenshots?.[0] || project.cover || architecture;
   return (
     <Root id={preview ? undefined : "main"} className="shell case-study">
       {!preview && (
@@ -874,10 +894,17 @@ export function ProjectPage({ project, projects = [], preview = false }) {
           )}
           {(project.github || project.live) && <Links project={project} />}
         </div>
-        {project.cover && project.cover !== architecture && (
+        {heroImage && (
           <img
-            src={project.cover}
-            alt={name(project) + " cover"}
+            src={heroImage}
+            alt={
+              heroImage === architecture
+                ? name(project) + " system architecture diagram"
+                : heroImage === project.screenshots?.[0]
+                  ? project.screenshotCaptions?.[0] ||
+                    name(project) + " screenshot"
+                  : name(project) + " cover"
+            }
             fetchPriority="high"
           />
         )}

@@ -364,7 +364,7 @@ test("edits and publishes a structured project through the real admin", async ({
   await publicPage
     .locator(".project-card")
     .filter({ hasText: "Structured showcase fixture" })
-    .getByRole("link", { name: "View Project Details" })
+    .getByRole("link", { name: "Structured showcase fixture" })
     .click();
   await expect(
     publicPage.getByRole("heading", { name: "Experimental results" }),

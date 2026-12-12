@@ -15,6 +15,7 @@ import { SkillCards } from "./skills.jsx";
 import { ProjectCard, ProjectPage } from "./project-showcase.jsx";
 export { ProjectCard } from "./project-showcase.jsx";
 import { Certificates } from "./certificates.jsx";
+import { usePortfolioMotion } from "./portfolio-motion.js";
 const display = [
   "about",
   "skills",
@@ -99,7 +100,7 @@ function Projects({ rows, preview }) {
   );
   return (
     <>
-      {options.length > 0 && (
+      {preview && options.length > 0 && (
         <label className="filter">
           Filter projects
           <select
@@ -113,7 +114,7 @@ function Projects({ rows, preview }) {
           </select>
         </label>
       )}
-      <div className="project-grid cards">
+      <div className={preview ? "project-grid cards" : "summary-list"}>
         {visible.map((project) => (
           <ProjectCard key={project.id} project={project} preview={preview} />
         ))}
@@ -247,6 +248,8 @@ export function Portfolio({ content, preview = false }) {
     ]),
   ].filter((key) => (key === "contact" ? contact : content[key]?.length));
   const navigation = useRef(null);
+  const surface = useRef(null);
+  usePortfolioMotion(surface, preview);
   const toggle = useRef(null);
   const sectionKey = order.join("|");
   const [theme, setTheme] = useState("dark");
@@ -261,15 +264,28 @@ export function Portfolio({ content, preview = false }) {
       )
     : null;
   useEffect(() => {
-    if (!preview) {
-      const saved = localStorage.getItem("portfolio-theme");
-      if (saved === "light") setTheme(saved);
-    }
-  }, [preview]);
-  useEffect(() => {
     if (preview) return;
-    document.documentElement.dataset.theme = theme;
-  }, [theme, preview]);
+    const system = window.matchMedia?.("(prefers-color-scheme: light)");
+    const sync = () => {
+      let saved;
+      try {
+        saved = localStorage.getItem("portfolio-theme");
+      } catch {
+        // Use the system preference when storage is unavailable.
+      }
+      const next =
+        saved === "dark" || saved === "light"
+          ? saved
+          : system?.matches
+            ? "light"
+            : "dark";
+      document.documentElement.dataset.portfolioTheme = next;
+      setTheme(next);
+    };
+    sync();
+    system?.addEventListener("change", sync);
+    return () => system?.removeEventListener("change", sync);
+  }, [preview]);
   useEffect(() => {
     if (preview) return;
     const heading =
@@ -334,14 +350,15 @@ export function Portfolio({ content, preview = false }) {
   useEffect(() => {
     if (
       preview ||
-      detail ||
       !("IntersectionObserver" in window) ||
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
     )
       return;
     const targets = [
       ...document.querySelectorAll(
-        ".portfolio main > .section > h2, .portfolio .project-card, .portfolio .certificate-card, .portfolio .skill-card, .portfolio .portfolio-timeline .record",
+        detail
+          ? ".portfolio-bento .case-primary-tech"
+          : ".portfolio-bento main > .section > h2, .portfolio-bento .project-card, .portfolio-bento .certificate-summary-row, .portfolio-bento .skill-card, .portfolio-bento .portfolio-timeline .record",
       ),
     ];
     const observer = new IntersectionObserver(
@@ -355,10 +372,10 @@ export function Portfolio({ content, preview = false }) {
       { threshold: 0.12 },
     );
     for (const target of targets)
-      if (!target.classList.contains("portfolio-revealed"))
+      if (detail || target.getBoundingClientRect().top >= window.innerHeight)
         observer.observe(target);
     return () => observer.disconnect();
-  }, [preview, detail, sectionKey]);
+  }, [preview, detail, sectionKey, location.pathname]);
   useEffect(() => {
     if (!menu) return;
     const dismiss = (event) => {
@@ -374,7 +391,7 @@ export function Portfolio({ content, preview = false }) {
     profile.designation ||
     profile.introduction?.match(/^I am an? (.{8,110}?) with /i)?.[1];
   const introduction =
-    !profile.designation && headline
+    preview && !profile.designation && headline
       ? profile.introduction?.replace(
           /^I am an? .{8,110}? with a strong interest in /i,
           "I’m interested in ",
@@ -390,7 +407,14 @@ export function Portfolio({ content, preview = false }) {
   const unknown = !preview && !detail && location.pathname !== "/";
   return (
     <>
-      <div className="portfolio">
+      <div
+        ref={surface}
+        className={
+          preview
+            ? "portfolio"
+            : "portfolio portfolio-bento portfolio-interactive"
+        }
+      >
         {!preview && (
           <>
             <a className="skip" href="#main">
@@ -444,7 +468,12 @@ export function Portfolio({ content, preview = false }) {
                   onClick={() => {
                     const next = theme === "dark" ? "light" : "dark";
                     setTheme(next);
-                    localStorage.setItem("portfolio-theme", next);
+                    document.documentElement.dataset.portfolioTheme = next;
+                    try {
+                      localStorage.setItem("portfolio-theme", next);
+                    } catch {
+                      // The selected theme still applies to the current page.
+                    }
                   }}
                 >
                   {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
@@ -474,7 +503,7 @@ export function Portfolio({ content, preview = false }) {
             <Link to="/">Return to the portfolio</Link>
           </main>
         ) : (
-          <main id="main" className="shell">
+          <main id="main" className={preview ? "shell" : "shell bento-home"}>
             <section
               id="home"
               className={[
@@ -492,9 +521,19 @@ export function Portfolio({ content, preview = false }) {
                     {profile.availability}
                   </p>
                 )}
-                <h1>{name}</h1>
-                {headline && <p className="hero-headline">{headline}</p>}
-                {introduction && <p className="lede">{introduction}</p>}
+                <h1>
+                  {preview ? name : <span className="name-reveal">{name}</span>}
+                </h1>
+                {(preview ? headline : profile.designation) && (
+                  <p className="hero-headline">
+                    {preview ? headline : profile.designation}
+                  </p>
+                )}
+                {introduction && (
+                  <p className={preview ? "lede" : "lede profile-introduction"}>
+                    {introduction}
+                  </p>
+                )}
                 {profile.location && (
                   <p className="location">
                     <MapPin size={16} /> {profile.location}
@@ -502,7 +541,11 @@ export function Portfolio({ content, preview = false }) {
                 )}
                 <div className="actions hero-actions">
                   {content.projects?.length > 0 && (
-                    <a href="#projects" className="button">
+                    <a
+                      href="#projects"
+                      className="button"
+                      data-magnetic={preview ? undefined : ""}
+                    >
                       View projects <ArrowDown size={16} />
                     </a>
                   )}
@@ -526,7 +569,7 @@ export function Portfolio({ content, preview = false }) {
                     ))}
                   </div>
                 )}
-                {profile.email && (
+                {preview && profile.email && (
                   <a className="text-link" href={"mailto:" + profile.email}>
                     {profile.email}
                   </a>
@@ -555,6 +598,7 @@ export function Portfolio({ content, preview = false }) {
                   <Certificates
                     rows={content.certifications}
                     achievementCount={content.achievements?.length}
+                    compact={!preview}
                   />
                 ) : key === "contact" ? (
                   <div className="card padded contact-panel">

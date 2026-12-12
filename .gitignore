@@ -9,3 +9,5 @@ test-results/
 server/admin-credentials.local.json
 .portfolio-local/
 /utils/*.pdf
+.vercel
+.env*

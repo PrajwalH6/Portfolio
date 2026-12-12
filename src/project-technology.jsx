@@ -198,7 +198,11 @@ export function TechnologyChips({ names = [] }) {
   return (
     <ul className="project-tech-chips">
       {names.map((name, i) => (
-        <li key={name + i}>
+        <li
+          key={name + i}
+          title={name}
+          style={{ "--chip-delay": Math.min(i, 6) * 26 + "ms" }}
+        >
           <TechnologyIcon name={name} />
           <span>{name}</span>
         </li>

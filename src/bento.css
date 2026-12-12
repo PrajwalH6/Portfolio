@@ -1,0 +1,369 @@
+.portfolio-bento.portfolio {
+  color-scheme: dark;
+  --bg: #090909;
+  --panel: #161616;
+  --sub: #202020;
+  --border: #323232;
+  --ink: #f5f5f5;
+  --muted: #adadad;
+  --accent: #eee;
+  --link: #dedede;
+  --focus: #e1e1e1;
+  --portfolio-indigo: #c2c2c2;
+  --portfolio-shadow: 0 14px 32px #0005;
+  --bento-gap: clamp(0.75rem, 1.5vw, 1.15rem);
+  --bento-radius: 1.375rem;
+  --bento-surface: linear-gradient(150deg, var(--sub), var(--panel) 58%);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+:root[data-portfolio-theme="light"] .portfolio-bento.portfolio {
+  color-scheme: light;
+  --bg: #efefef;
+  --panel: #fff;
+  --sub: #f4f4f4;
+  --border: #cecece;
+  --ink: #151515;
+  --muted: #535353;
+  --accent: #242424;
+  --link: #333;
+  --focus: #363636;
+  --portfolio-indigo: #696969;
+  --portfolio-shadow: 0 14px 32px #1111;
+}
+.portfolio-bento .shell {
+  width: min(1256px, calc(100% - clamp(1.5rem, 6vw, 5rem)));
+}
+.portfolio-bento .nav {
+  gap: clamp(0.65rem, 1.25vw, 1.25rem);
+}
+.portfolio-bento .nav-links {
+  gap: clamp(0.45rem, 1.05vw, 1rem);
+}
+.portfolio-bento .nav-links a[aria-current] {
+  color: var(--ink);
+}
+.portfolio-bento .card,
+.portfolio-bento .case-hero,
+.portfolio-bento .hero-copy,
+.portfolio-bento .portrait {
+  min-width: 0;
+  border-radius: var(--bento-radius);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.portfolio-bento .card,
+.portfolio-bento .button,
+.portfolio-bento .icon-button,
+.portfolio-bento .hero-copy,
+.portfolio-bento .portrait {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+.portfolio-bento a:focus-visible,
+.portfolio-bento button:focus-visible,
+.portfolio-bento summary:focus-visible,
+.portfolio-bento select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.portfolio-bento .button:not(.ghost) {
+  color: var(--bg);
+}
+.portfolio-bento .site-header {
+  --page-progress: 0;
+}
+.portfolio-bento .bento-home > .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 0.32fr);
+  gap: var(--bento-gap);
+  align-items: stretch;
+  margin: clamp(1rem, 3.5vw, 3rem) 0 var(--bento-gap);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.portfolio-bento .bento-home > .hero.hero-with-photo {
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.38fr) minmax(
+      8rem,
+      0.24fr
+    );
+}
+.portfolio-bento .bento-home > .hero:not(:has(.bento-index)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.portfolio-bento .bento-home > .hero.hero-with-photo:not(:has(.bento-index)) {
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.38fr);
+}
+.portfolio-bento .hero-copy {
+  padding: clamp(1.25rem, 3.15vw, 2.8rem);
+  border: 1px solid var(--border);
+  background: var(--bento-surface);
+}
+.portfolio-bento .bento-home .hero h1 {
+  max-width: 16ch;
+  font-size: clamp(2.05rem, 1.15rem + 3.1vw, 4.05rem);
+  line-height: 1.01;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+.portfolio-bento .hero .lede {
+  max-width: 60ch;
+  margin-block: 0.8rem 1rem;
+}
+.portfolio-bento .hero .availability span {
+  background: var(--accent);
+  box-shadow: none;
+}
+.portfolio-bento .bento-home .portrait {
+  display: grid;
+  align-items: center;
+  justify-self: stretch;
+  padding: clamp(0.55rem, 1.15vw, 0.95rem);
+  overflow: clip;
+  background: var(--bento-surface);
+}
+.portfolio-bento .bento-home .portrait img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 15 / 16;
+  object-fit: cover;
+  border-radius: calc(var(--bento-radius) - 0.45rem);
+}
+.bento-index {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--bento-gap);
+}
+.portfolio-bento .bento-count {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 0.2rem;
+  padding: 1rem;
+  text-decoration: none;
+  background: var(--bento-surface);
+}
+.bento-count strong {
+  color: var(--ink);
+  font-size: clamp(1.85rem, 4vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+}
+.bento-count span {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+.bento-count svg {
+  position: absolute;
+  inset: 0.9rem 0.9rem auto auto;
+  transition: transform 200ms ease;
+}
+.portfolio-bento main > section.section {
+  scroll-margin-top: 68px;
+  padding: clamp(1.6rem, 4vw, 3.5rem) 0;
+}
+.portfolio-bento main > section.section > h2 {
+  font-size: clamp(1.65rem, 1.2rem + 1.65vw, 2.7rem);
+  letter-spacing: -0.055em;
+  margin-bottom: 1rem;
+}
+.portfolio-bento .bento-home > .hero + .section {
+  border-top: 0;
+}
+.portfolio-bento .project-grid,
+.portfolio-bento .certificate-grid {
+  gap: var(--bento-gap);
+}
+.portfolio-bento .project-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.portfolio-bento .showcase-card {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 5;
+  overflow: clip;
+}
+.portfolio-bento .showcase-card:nth-child(4n + 1),
+.portfolio-bento .showcase-card:nth-child(4n + 3) {
+  grid-column: span 7;
+}
+.portfolio-bento .showcase-card:only-child {
+  grid-column: span 12;
+}
+.portfolio-bento .showcase-card .project-cover {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: auto;
+  aspect-ratio: 2.15;
+  padding: clamp(0.625rem, 1.5vw, 1.1rem);
+  overflow: clip;
+  background: var(--bento-surface);
+}
+.portfolio-bento .showcase-card .project-cover img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0.55rem;
+  object-fit: contain;
+}
+.portfolio-bento .showcase-card .project-info {
+  flex: 1;
+  padding: clamp(1rem, 2vw, 1.6rem);
+  overflow-wrap: anywhere;
+}
+.portfolio-bento .showcase-card .project-info > h3 {
+  font-size: clamp(1.3rem, 1.08rem + 0.9vw, 1.9rem);
+  letter-spacing: -0.035em;
+}
+.portfolio-bento .showcase-actions {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+.portfolio-bento .skill-card,
+.portfolio-bento .certificate-card,
+.portfolio-bento .contact-panel,
+.portfolio-bento .case-hero {
+  background: var(--bento-surface);
+}
+.portfolio-bento .certificate-card[data-featured="true"] {
+  box-shadow: inset 0 1px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.portfolio-bento .certificate-thumb {
+  overflow: clip;
+  background: var(--sub);
+}
+.portfolio-bento .certificate-summary dd {
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  color: var(--ink);
+}
+.portfolio-bento .certificate-issuer {
+  color: var(--ink);
+}
+.portfolio-bento .case-hero {
+  padding: clamp(1.35rem, 4.25vw, 3.75rem);
+}
+.portfolio-bento .case-hero h1 {
+  font-size: clamp(2.3rem, 1.45rem + 3.9vw, 4.75rem);
+  letter-spacing: -0.06em;
+  overflow-wrap: anywhere;
+}
+.portfolio-bento .case-hero > img {
+  aspect-ratio: 1.55;
+  padding: 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.portfolio-bento .case-section {
+  scroll-margin-top: 88px;
+  border-top: 1px solid var(--border);
+  padding-top: 1.15rem;
+}
+.portfolio-bento .case-section > h2 {
+  font-size: clamp(1.55rem, 1.28rem + 1vw, 2.3rem);
+  letter-spacing: -0.045em;
+}
+.portfolio-bento .case-copy {
+  max-width: 70ch;
+  text-wrap: pretty;
+}
+.portfolio-bento .case-toc > div {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 0.85rem;
+}
+.portfolio-bento .case-toc a[aria-current] {
+  color: var(--ink);
+  font-weight: 650;
+}
+.portfolio-bento .case-media-open {
+  border-radius: var(--bento-radius);
+}
+@media (min-width: 1101px) {
+  .portfolio-bento .certificate-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .portfolio-bento .certificate-card:nth-child(-n + 2) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 950px) {
+  .portfolio-bento .bento-home > .hero.hero-with-photo {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 0.48fr);
+  }
+  .bento-index {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+  .portfolio-bento .showcase-card:nth-child(n) {
+    grid-column: span 6;
+  }
+  .portfolio-bento .showcase-card:only-child {
+    grid-column: span 12;
+  }
+}
+@media (max-width: 640px) {
+  .portfolio-bento .bento-home > .hero,
+  .portfolio-bento .bento-home > .hero.hero-with-photo,
+  .portfolio-bento .bento-home > .hero.hero-with-photo:not(:has(.bento-index)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portfolio-bento .bento-home .portrait {
+    justify-items: center;
+    grid-row: auto;
+  }
+  .portfolio-bento .bento-home .portrait img {
+    width: min(100%, 13rem);
+  }
+  .portfolio-bento .showcase-card:nth-child(n) {
+    grid-column: span 12;
+  }
+  .portfolio-bento .showcase-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portfolio-bento .bento-count:hover {
+    transform: translateY(-3px);
+    border-color: var(--link);
+    box-shadow: var(--portfolio-shadow);
+  }
+  .portfolio-bento .bento-count:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-bento .bento-home .hero-copy,
+  .portfolio-bento .bento-count,
+  .portfolio-bento .case-hero {
+    animation: portfolio-enter 350ms ease-out both;
+  }
+  .portfolio-bento .bento-count {
+    animation-delay: 70ms;
+  }
+  .portfolio-bento .bento-count:nth-child(2) {
+    animation-delay: 110ms;
+  }
+  .portfolio-bento .bento-home .hero-copy > * {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-bento *,
+  .portfolio-bento *::after,
+  .portfolio-bento *::before {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
