@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
+import portraitSticker from "./portrait-sticker.webp";
 import ArrowDown from "lucide-react/dist/esm/icons/arrow-down.js";
 import ArrowDownToLine from "lucide-react/dist/esm/icons/arrow-down-to-line.js";
 import ArrowUpRight from "lucide-react/dist/esm/icons/arrow-up-right.js";
 import Code2 from "lucide-react/dist/esm/icons/code-xml.js";
 import Copy from "lucide-react/dist/esm/icons/copy.js";
 import Mail from "lucide-react/dist/esm/icons/mail.js";
+import Github from "lucide-react/dist/esm/icons/github.js";
+import Linkedin from "lucide-react/dist/esm/icons/linkedin.js";
+import ChevronDown from "lucide-react/dist/esm/icons/chevron-down.js";
 import MapPin from "lucide-react/dist/esm/icons/map-pin.js";
 import Menu from "lucide-react/dist/esm/icons/menu.js";
 import Moon from "lucide-react/dist/esm/icons/moon.js";
@@ -114,7 +118,7 @@ function Projects({ rows, preview }) {
           </select>
         </label>
       )}
-      <div className={preview ? "project-grid cards" : "summary-list"}>
+      <div className={preview ? "project-grid cards" : "project-flows"}>
         {visible.map((project) => (
           <ProjectCard key={project.id} project={project} preview={preview} />
         ))}
@@ -223,6 +227,9 @@ function SectionContent({ name, rows, preview }) {
 export function Portfolio({ content, preview = false }) {
   const location = useLocation();
   const profile = content.profile?.[0] || {};
+  const showSticker =
+    !preview &&
+    profile.photo?.endsWith("/4a7e0344-d037-44be-a3c1-5532f649c40d.jpg");
   const settings = content.settings?.[0] || {};
   const resume = content.resume?.[0];
   const socials = [
@@ -235,6 +242,12 @@ export function Portfolio({ content, preview = false }) {
       .map(([platform, url]) => ({ platform, url })),
     ...(content["social-links"] || []),
   ];
+  const linkedin =
+    !preview &&
+    socials.find(
+      ({ url }) => url && /^https?:\/\/(?:[\w-]+\.)*linkedin\.com\//i.test(url),
+    );
+  const heroSocials = socials.filter(({ url }) => url !== linkedin?.url);
   const contact = !!(
     profile.email ||
     socials.length ||
@@ -398,6 +411,10 @@ export function Portfolio({ content, preview = false }) {
         )
       : profile.introduction;
   const name = profile.name || settings.siteTitle || "Developer portfolio";
+  const shortBio =
+    !preview && !profile.designation && headline?.includes(" at ")
+      ? headline.replace(/ student at /i, " · ")
+      : null;
   const initials = profile.name
     ?.split(/\s+/)
     .slice(0, 2)
@@ -529,7 +546,15 @@ export function Portfolio({ content, preview = false }) {
                     {preview ? headline : profile.designation}
                   </p>
                 )}
-                {introduction && (
+                {shortBio && (
+                  <details className="hero-bio">
+                    <summary>
+                      {shortBio} <ChevronDown size={16} aria-hidden="true" />
+                    </summary>
+                    <p className="lede profile-introduction">{introduction}</p>
+                  </details>
+                )}
+                {!shortBio && introduction && (
                   <p className={preview ? "lede" : "lede profile-introduction"}>
                     {introduction}
                   </p>
@@ -540,15 +565,40 @@ export function Portfolio({ content, preview = false }) {
                   </p>
                 )}
                 <div className="actions hero-actions">
-                  {content.projects?.length > 0 && (
-                    <a
-                      href="#projects"
-                      className="button"
-                      data-magnetic={preview ? undefined : ""}
+                  {linkedin ? (
+                    <External
+                      to={linkedin.url}
+                      className="button linkedin-action"
+                      data-magnetic=""
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      View projects <ArrowDown size={16} />
-                    </a>
+                      <Linkedin size={19} aria-hidden="true" />
+                      LinkedIn <ArrowUpRight size={16} aria-hidden="true" />
+                    </External>
+                  ) : (
+                    content.projects?.length > 0 && (
+                      <a
+                        href="#projects"
+                        className="button"
+                        data-magnetic={preview ? undefined : ""}
+                      >
+                        View projects <ArrowDown size={16} />
+                      </a>
+                    )
                   )}
+                  {heroSocials.map(({ platform, url }, index) => (
+                    <External
+                      className="hero-social-action"
+                      to={url}
+                      key={index}
+                    >
+                      {platform === "GitHub" && (
+                        <Github size={19} aria-hidden="true" />
+                      )}
+                      {platform} <ArrowUpRight size={14} aria-hidden="true" />
+                    </External>
+                  ))}
                   {resume?.file && (
                     <a className="button ghost" href={resume.file} download>
                       Download résumé <ArrowDownToLine size={16} />
@@ -560,15 +610,6 @@ export function Portfolio({ content, preview = false }) {
                     </a>
                   )}
                 </div>
-                {socials.length > 0 && (
-                  <div className="socials">
-                    {socials.map(({ platform, url }, index) => (
-                      <External to={url} key={index}>
-                        {platform} <ArrowUpRight size={13} />
-                      </External>
-                    ))}
-                  </div>
-                )}
                 {preview && profile.email && (
                   <a className="text-link" href={"mailto:" + profile.email}>
                     {profile.email}
@@ -576,12 +617,12 @@ export function Portfolio({ content, preview = false }) {
                 )}
               </div>
               {profile.photo && (
-                <div className="portrait">
+                <div className={showSticker ? "portrait sticker" : "portrait"}>
                   <img
-                    src={profile.photo}
+                    src={showSticker ? portraitSticker : profile.photo}
                     alt={name}
-                    width="400"
-                    height="400"
+                    width={showSticker ? 720 : 400}
+                    height={showSticker ? 710 : 400}
                     fetchPriority="high"
                   />
                 </div>

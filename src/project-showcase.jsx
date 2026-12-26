@@ -3,6 +3,13 @@ import { Link } from "react-router-dom";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Arrow from "lucide-react/dist/esm/icons/arrow-up-right.js";
+import ArrowRight from "lucide-react/dist/esm/icons/arrow-right.js";
+import Lock from "lucide-react/dist/esm/icons/lock-keyhole.js";
+import Brain from "lucide-react/dist/esm/icons/brain-circuit.js";
+import RadioTower from "lucide-react/dist/esm/icons/radio-tower.js";
+import FileText from "lucide-react/dist/esm/icons/file-text.js";
+import Question from "lucide-react/dist/esm/icons/message-circle-question.js";
+import Messages from "lucide-react/dist/esm/icons/messages-square.js";
 import Target from "lucide-react/dist/esm/icons/target.js";
 import Lightbulb from "lucide-react/dist/esm/icons/lightbulb.js";
 import Activity from "lucide-react/dist/esm/icons/activity.js";
@@ -122,20 +129,123 @@ function Metrics({ items, compact = false }) {
     </div>
   );
 }
+const projectFlows = new Map([
+  [
+    "hpe-fastflow",
+    {
+      tone: "mint",
+      steps: [
+        [Lock, "Encrypted traffic"],
+        [Brain, "Analyze packets"],
+        [ShieldCheck, "Identify MCP traffic"],
+      ],
+    },
+  ],
+  [
+    "vehicle-rental-system",
+    {
+      tone: "peach",
+      steps: [
+        [Car, "Find a vehicle"],
+        [CalendarCheck, "Reserve dates"],
+        [Receipt, "Get invoice"],
+      ],
+    },
+  ],
+  [
+    "dynamic-content-stream-with-kafka",
+    {
+      tone: "lilac",
+      steps: [
+        [RadioTower, "Publish events"],
+        [Network, "Kafka topics"],
+        [Users, "Live subscribers"],
+      ],
+    },
+  ],
+  [
+    "nexusbot",
+    {
+      tone: "sky",
+      steps: [
+        [FileText, "Upload PDF"],
+        [Question, "Ask a question"],
+        [Messages, "Get an answer"],
+      ],
+    },
+  ],
+]);
+
+function ProjectFlow({ project, flow }) {
+  const threshold = project.metrics?.find((item) => item.unit === "packets");
+  const accuracy = project.metrics?.find(
+    (item) => item.unit === "%" && /accuracy/i.test(item.label),
+  );
+  const framework = project.stack?.find((item) =>
+    item.startsWith("Spring Boot"),
+  );
+  const stack = framework
+    ? [project.stack[0], framework]
+    : project.stack?.slice(0, 2);
+  return (
+    <>
+      <div className="flow-heading">
+        <h3>{name(project)}</h3>
+        <Arrow size={21} aria-hidden="true" />
+      </div>
+      <ol className="flow-steps">
+        {flow.steps.map(([Icon, label], index) => (
+          <li key={label}>
+            {index > 0 && (
+              <ArrowRight className="flow-arrow" size={19} aria-hidden="true" />
+            )}
+            <span className="flow-symbol">
+              <Icon size={27} aria-hidden="true" />
+            </span>
+            {threshold && Icon === Brain
+              ? `Analyze ${threshold.value} ${threshold.unit}`
+              : label}
+          </li>
+        ))}
+      </ol>
+      <div className="flow-footer">
+        <span>{stack?.join(" · ")}</span>
+        {accuracy ? (
+          <strong>
+            {accuracy.value}
+            {accuracy.unit} test accuracy
+          </strong>
+        ) : (
+          <strong>
+            View project <Arrow size={15} aria-hidden="true" />
+          </strong>
+        )}
+      </div>
+    </>
+  );
+}
+
 export function ProjectCard({ project, preview }) {
   if (!preview) {
+    const flow = projectFlows.get(project.slug);
     return (
-      <article className="project-card project-summary">
+      <article className="project-card project-summary" data-tone={flow?.tone}>
         <Link
-          className="summary-link"
+          className={flow ? "flow-link" : "summary-link"}
           aria-label={name(project)}
           to={"/projects/" + project.slug}
         >
-          <div>
-            <h3>{name(project)}</h3>
-            {project.summary && <p>{project.summary}</p>}
-          </div>
-          <Arrow size={21} aria-hidden="true" />
+          {flow ? (
+            <ProjectFlow project={project} flow={flow} />
+          ) : (
+            <>
+              <div>
+                <h3>{name(project)}</h3>
+                {project.summary && <p>{project.summary}</p>}
+              </div>
+              <Arrow size={21} aria-hidden="true" />
+            </>
+          )}
         </Link>
       </article>
     );

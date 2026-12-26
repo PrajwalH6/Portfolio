@@ -62,6 +62,232 @@
   display: block;
   overflow-wrap: anywhere;
 }
+.portfolio-interactive .hero-bio {
+  margin: 1rem 0 1.35rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+}
+.hero-bio summary {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+.hero-bio summary::-webkit-details-marker {
+  display: none;
+}
+.hero-bio summary svg {
+  flex: none;
+  transition: transform 180ms ease;
+}
+.hero-bio[open] summary svg {
+  transform: rotate(180deg);
+}
+.portfolio-interactive .hero-actions {
+  gap: 0.75rem 1.35rem;
+}
+.portfolio-interactive .hero-actions .linkedin-action {
+  background: #0a66b2;
+  border-color: transparent;
+  color: white;
+  padding-inline: 1.2rem;
+}
+.portfolio-interactive .hero-actions .linkedin-action:hover {
+  background: #075697;
+}
+.portfolio-interactive .hero-social-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  color: var(--ink);
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.portfolio-interactive .hero-social-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.portfolio-interactive .hero-actions .ghost[href="#contact"] {
+  border: none;
+  padding-inline: 0;
+  background: transparent;
+}
+.portfolio-interactive .bento-home .portrait.sticker {
+  width: min(100%, 268px);
+}
+.portfolio-interactive .bento-home > #projects {
+  border-top: 0;
+  padding-block-start: 1.45rem;
+}
+.project-flows {
+  --tone: var(--motion-accent);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.portfolio-interactive .project-flows .project-summary {
+  display: grid;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 1.35rem;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--tone) 6%, var(--panel)),
+    var(--panel) 75%
+  );
+  transition:
+    transform 220ms ease,
+    border-color 200ms ease;
+}
+.project-flows [data-tone="mint"] {
+  --tone: #70e3cd;
+}
+.project-flows [data-tone="peach"] {
+  --tone: #ffbb83;
+}
+.project-flows [data-tone="lilac"] {
+  --tone: #bea4ff;
+}
+.project-flows [data-tone="sky"] {
+  --tone: #88bfff;
+}
+.project-flows .flow-link {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1rem, 1.9vw, 1.55rem);
+  border-radius: inherit;
+  text-decoration: none;
+  color: var(--ink);
+  --signal: color-mix(in srgb, var(--tone) 96%, var(--ink));
+}
+:root[data-portfolio-theme="light"] .flow-link {
+  --signal: color-mix(in srgb, var(--tone) 45%, #07101b);
+}
+.flow-heading,
+.flow-footer,
+.flow-footer strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.flow-heading h3 {
+  font-size: clamp(1.16rem, 1.65vw, 1.5rem);
+  letter-spacing: -0.035em;
+  line-height: 1.22;
+  margin: 0;
+}
+.flow-heading > svg,
+.flow-footer strong {
+  flex-shrink: 0;
+  color: var(--signal);
+}
+.flow-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: auto 0;
+  padding-block: clamp(1.25rem, 2vw, 1.85rem);
+}
+.flow-steps li {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 0.65rem;
+  position: relative;
+  padding-inline: 0.23rem;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(0.8rem, 1.1vw, 0.92rem);
+  line-height: 1.45;
+}
+.flow-symbol {
+  display: grid;
+  place-items: center;
+  width: 3.3rem;
+  height: 3.3rem;
+  color: var(--signal);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  border-radius: 1rem;
+}
+.flow-arrow {
+  position: absolute;
+  top: 1.65rem;
+  left: 0;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+}
+.flow-footer {
+  flex-wrap: wrap;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.flow-footer strong {
+  gap: 0.2rem;
+}
+.portfolio-interactive .project-flows .project-summary:focus-within {
+  border-color: var(--ink);
+}
+@media (max-width: 800px) {
+  .project-flows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .portfolio-interactive .hero-actions {
+    gap: 0.4rem 0.8rem;
+  }
+  .portfolio-interactive .hero-actions .linkedin-action {
+    padding-inline: 0.72rem;
+  }
+  .portfolio-interactive .bento-home .portrait.sticker {
+    width: min(62%, 198px);
+  }
+  .flow-footer {
+    font-size: 0.8rem;
+  }
+  .flow-symbol {
+    width: 2.7rem;
+    height: 2.7rem;
+    border-radius: 0.8rem;
+  }
+  .flow-arrow {
+    top: 1.35rem;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-interactive .project-flows .project-summary:hover {
+    border-color: color-mix(in srgb, var(--tone) 65%, var(--border));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow-link:is(:hover, :focus-visible, :active) .flow-symbol svg,
+  .hero-social-action:hover svg,
+  .linkedin-action:hover svg {
+    animation: summary-icon-nudge 390ms ease-out;
+  }
+  .flow-link:is(:hover, :focus-visible, :active) li:nth-child(2) svg {
+    animation-delay: 90ms;
+  }
+  .flow-link:is(:hover, :focus-visible, :active) li:nth-child(3) svg {
+    animation-delay: 180ms;
+  }
+  .flow-link:is(:hover, :focus-visible) .flow-arrow {
+    color: var(--signal);
+    transition: color 230ms ease;
+  }
+  .hero-bio[open] .profile-introduction {
+    animation: portfolio-enter 300ms ease-out;
+  }
+}
 .portfolio-interactive .hero .profile-introduction {
   max-width: 54ch;
   margin-block: clamp(1.15rem, 2vw, 1.8rem);
@@ -94,6 +320,19 @@
   width: 100%;
   border-radius: 1.05rem;
   object-position: center 42%;
+}
+.portfolio-interactive .bento-home .portrait.sticker {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 12px 20px rgb(0 0 0 / 20%));
+}
+.portfolio-interactive .bento-home .portrait.sticker img {
+  aspect-ratio: auto 720 / 710;
+  border-radius: 0;
+  object-fit: contain;
 }
 .portfolio-interactive .bento-index {
   grid-column: 1 / -1;
